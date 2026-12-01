@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { StyleSpecification } from 'maplibre-gl';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
 import type { BBox } from '../types/config.def.js';
 import { bboxToCentroid } from '../helpers/geo.js';
 import 'maplibre-gl/dist/maplibre-gl.css';
-
-maplibregl.setWorkerUrl(workerUrl);
 
 const SOURCE = 'bboxes';
 

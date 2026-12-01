@@ -11,7 +11,7 @@
     "test": "vitest"
   },
   "dependencies": {
-    "gtfs-sqlite": "^0.2.0",
+    "gtfs-sqlite": "catalog:",
     "gtfs-types": "^6.1.0",
     "idb-keyval": "^6.2.1",
     "maplibre-gl": "catalog:",

@@ -17,6 +17,7 @@ catalog:
   '@types/taginfo-projects': github:taginfo/taginfo-projects#6daafd2e30a86a8bfb9615855af2c2d73bd98279
   '@vitejs/plugin-react': ^5.1.3
   '@vitest/coverage-v8': ^4.1.9
+  gtfs-sqlite: ^0.3.0
   maplibre-gl: ^6.19.0
   osm-api: ^4.0.1
   react: ^19.2.8
