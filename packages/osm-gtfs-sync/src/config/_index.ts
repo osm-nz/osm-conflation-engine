@@ -3,6 +3,7 @@ import { AU } from './AU.js';
 import { CA } from './CA.js';
 import { CZ } from './CZ.js';
 import { DE } from './DE.js';
+import { IL } from './IL.js';
 import { NZ } from './NZ.js';
 
 export const CONFIG: NetworkConfig[] = [
@@ -11,5 +12,6 @@ export const CONFIG: NetworkConfig[] = [
   ...CA,
   ...CZ,
   ...DE,
+  ...IL,
   ...NZ,
 ];
