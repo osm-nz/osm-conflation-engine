@@ -1,13 +1,6 @@
-const MAP = { n: 'node', w: 'way', r: 'relation' };
+import type { OsmFeatureTypeShort } from '@osm-conflation-engine/cli';
 
-function htmlEscape(text: string) {
-  return String(text)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
+const MAP = { n: 'node', w: 'way', r: 'relation' };
 
 export const Warnings: React.FC<{
   warnings: Set<string>;
@@ -19,17 +12,23 @@ export const Warnings: React.FC<{
       <h3>Warnings</h3>
       <ul>
         {[...warnings].map((w) => (
-          <li
-            key={w}
-            // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- safeish
-            dangerouslySetInnerHTML={{
-              __html: htmlEscape(w).replaceAll(
-                /\b([nwr])(\d+)\b/g,
-                (_, type, id) =>
-                  `<a href="https://osm.org/${MAP[type as never]}/${id}" target="_blank">${type}${id}</a>`,
+          <li key={w}>
+            {w.split(/\b([nwr]\d+)\b/).map((part, index) =>
+              index % 2 ? (
+                <a
+                  // eslint-disable-next-line @eslint-react/no-array-index-key -- stable
+                  key={index}
+                  href={`https://osm.org/${MAP[part[0] as OsmFeatureTypeShort]}/${part.slice(1)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {part}
+                </a>
+              ) : (
+                part
               ),
-            }}
-          />
+            )}
+          </li>
         ))}
       </ul>
     </>
