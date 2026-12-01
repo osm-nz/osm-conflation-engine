@@ -10,6 +10,7 @@ import { conflateStops } from './conflateStops.js';
 import { conflateStations } from './conflateStations.js';
 import { conflateRoutes } from './conflateRoutes.js';
 import { getAllPossibleNetworks } from './tags/conflateStopTags.ts';
+import { loadTranslations } from './translations.ts';
 
 /** exact copy of defaults.ts */
 export const RECENT_THRESHOLD = 90;
@@ -70,16 +71,30 @@ export async function conflate(
   );
   if (signal?.aborted) return;
 
+  log('Loading translations...');
+  const getTranslations = await loadTranslations(comms);
+
   log('conflating stops...');
-  result.stops = await conflateStops(config, osmData, comms);
+  result.stops = await conflateStops(config, getTranslations, osmData, comms);
   if (signal?.aborted) return;
 
   log('conflating stations...');
-  result.stations = await conflateStations(config, osmData, comms);
+  result.stations = await conflateStations(
+    config,
+    getTranslations,
+    osmData,
+    comms,
+  );
   if (signal?.aborted) return;
 
   log('conflating routes...');
-  result.routes = await conflateRoutes(config, osmData, comms, result);
+  result.routes = await conflateRoutes(
+    config,
+    getTranslations,
+    osmData,
+    comms,
+    result,
+  );
   if (signal?.aborted) return;
 
   result.isComplete = true;

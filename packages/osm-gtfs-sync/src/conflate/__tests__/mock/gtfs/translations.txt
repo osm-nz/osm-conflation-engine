@@ -1,0 +1,10 @@
+table_name,field_name,language,translation,record_id,record_sub_id,field_value,trans_id,lang
+,,,"Baysw-Innenstadt Schnellbus",,,,"Baysw-City Express",DE
+,,,"Taka Bushalteställe hinterern eingang",,,,"Taka Bus Interchange Rear Entrance",DE
+stops,stop_name,mi,"Te Pokapū Pahi o Taka",STN1,,,,
+stops,stop_name,de,"Busbahnhof Taka",STN1,,,,
+stops,stop_name,mi,"Te Pokapū Pahi o Taka, Tūnga A",100,,,,
+stops,stop_name,mi,"Te Huarahi o Esmonde",,,"Esmonde Road",,
+routes,route_long_name,mi,"Te Tere Baysw-Tāone",,,"Baysw-City Express",,
+routes,route_long_name,mi,"Devo ki Taka",R2,,,,
+routes,route_long_name,de,"Devo nach Taka",R2,,,,

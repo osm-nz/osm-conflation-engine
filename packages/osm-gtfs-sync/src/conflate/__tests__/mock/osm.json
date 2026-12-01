@@ -14,6 +14,7 @@
       "public_transport": "platform",
       "bus": "yes",
       "name": "Taka Bus Interchange, Stop A",
+      "name:mi": "Taka, Tūnga A",
       "ref": "100",
       "network": "Autobüs",
       "network:wikidata": "Q12345",

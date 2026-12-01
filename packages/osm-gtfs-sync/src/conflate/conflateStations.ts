@@ -20,6 +20,7 @@ import type { Count } from '../types/general.def.js';
 import { conflateRelationMembers } from './tags/conflateRelationMembers.js';
 import { conflateStationTags } from './tags/conflateStationTags.js';
 import { getOsmStopsByRef } from './conflateStops.js';
+import type { GetTranslations } from './translations.ts';
 
 export type OsmStation = OsmRelation & {
   children: OsmFeature[];
@@ -28,6 +29,7 @@ export type OsmStation = OsmRelation & {
 /** a GTFS station = an OSM stop_area */
 export async function conflateStations(
   config: NetworkConfig,
+  getTranslations: GetTranslations | undefined,
   osmRaw: OsmFeature[],
   comms: SqlWorker,
 ) {
@@ -154,6 +156,7 @@ export async function conflateStations(
 
     const tagChanges = conflateStationTags(
       config,
+      getTranslations,
       osmStation?.tags || {},
       gtfsStation,
     );

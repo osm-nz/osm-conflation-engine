@@ -3,6 +3,7 @@ import {
   Alight,
   GTFSBool,
   LocationType,
+  type RouteId,
   type Stop,
   type StopId,
   type TripId,
@@ -24,9 +25,11 @@ import {
 import { hhmmss } from '../helpers/js.js';
 import {
   NON_MEANINGFUL_TAGS,
+  NON_MEANINGFUL_TAGS_RE,
   conflateStopTags,
   getAllPossibleNetworks,
 } from './tags/conflateStopTags.js';
+import type { GetTranslations } from './translations.ts';
 
 export enum Flags {
   None = 0,
@@ -91,7 +94,7 @@ type RawPatternTrip = [
  *  - GTFS {@link Trip} = _no osm equivilant_
  */
 export interface Journey {
-  tripIds: string[];
+  tripIds: TripId[];
   headsigns: Set<string>;
   wheelchair: Set<GTFSBool>;
   bicycle: Set<GTFSBool>;
@@ -104,12 +107,14 @@ export interface Journey {
 }
 
 export interface GtfsDetailedRoute {
+  /** every route_id where the route_long_name = `.rln` (for translations) */
+  rlnRouteIds: RouteId[];
   vehicleType: VehicleType;
   rsn: string;
   rln: string | undefined;
   colour: string | undefined;
   operators: string[];
-  tripIds: Set<string>;
+  tripIds: Set<TripId>;
   journeys: Journey[];
   ignore: boolean;
   match?: { PTv: 1 | 2; rId: number };
@@ -217,6 +222,7 @@ export function getOsmStopsByRef(osmRaw: OsmFeature[], config: NetworkConfig) {
  */
 export async function conflateStops(
   config: NetworkConfig,
+  getTranslations: GetTranslations | undefined,
   osmRaw: OsmFeature[],
   comms: SqlWorker,
 ) {
@@ -237,10 +243,13 @@ export async function conflateStops(
 
   const operatorsByRsn = Object.groupBy(
     await comms.exec<
-      Merged<'route_short_name' | 'route_long_name' | 'agency_name'>
+      Merged<
+        'route_id' | 'route_short_name' | 'route_long_name' | 'agency_name'
+      >
     >(/* sql */ `
     SELECT DISTINCT
       a.agency_name,
+      r.route_id,
       r.route_short_name,
       r.route_long_name
     FROM routes r
@@ -322,9 +331,15 @@ export async function conflateStops(
   } = {};
 
   for (const row of _rawPatterns) {
+    const routes = operatorsByRsn[row.route_short_name]!;
+    const rln = routes[0].route_long_name; // just take the first RLN
+
     gtfsRouteData[row.route_short_name] ||= {
+      rlnRouteIds: routes
+        .filter((route) => route.route_long_name === rln)
+        .map((route) => route.route_id),
       rsn: row.route_short_name,
-      rln: operatorsByRsn[row.route_short_name]![0].route_long_name, // just take the first RLN
+      rln,
       colour: row.route_color,
       operators: [
         ...new Set(
@@ -557,6 +572,7 @@ export async function conflateStops(
       properties: {
         ...conflateStopTags(
           config,
+          getTranslations,
           {},
           modeOfTransports,
           gtfsItem,
@@ -589,6 +605,7 @@ export async function conflateStops(
       if (osmItemIsPrettyClose) {
         const tagChanges = conflateStopTags(
           config,
+          getTranslations,
           osmItem.tags,
           modeOfTransports,
           gtfsItem,
@@ -599,7 +616,10 @@ export async function conflateStops(
         // no point editing a node just to "upgrade tags"
         const anyMeaningfulChanges =
           !!Object.keys(tagChanges).length &&
-          !Object.keys(tagChanges).every((tag) => NON_MEANINGFUL_TAGS.has(tag));
+          !Object.keys(tagChanges).every(
+            (tag) =>
+              NON_MEANINGFUL_TAGS.has(tag) || NON_MEANINGFUL_TAGS_RE.test(tag),
+          );
 
         if (anyMeaningfulChanges) {
           // some tags need changing

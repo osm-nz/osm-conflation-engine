@@ -1,12 +1,14 @@
-import { GTFSBool } from 'gtfs-types';
+import { GTFSBool, TranslationsTableName } from 'gtfs-types';
 import type { Tags } from 'osm-api';
 import { getRouteTagsForTransportMode } from '../../helpers/tagging.js';
 import type { NetworkConfig } from '../../types/config.def.js';
 import type { GtfsDetailedRoute, Journey } from '../conflateStops.js';
 import { getOsmRef } from '../../helpers/data.js';
 import { hhmmss } from '../../helpers/js.js';
+import type { GetTranslations, TranslationsObj } from '../translations.ts';
 import { deleteIgnoredTags } from './tagHelpers.js';
 import { getNetwork } from './conflateStopTags.ts';
+import { conflateName } from './conflateName.ts';
 
 // no point editting a route if it's purely to edit these tags
 export const NON_MEANINGFUL_ROUTE_TAGS = new Set([
@@ -14,10 +16,13 @@ export const NON_MEANINGFUL_ROUTE_TAGS = new Set([
   'via',
   'colour',
   'duration',
+  'name',
 ]);
+export const NON_MEANINGFUL_ROUTE_TAGS_RE = /^(official_)?name:(.+)$/i;
 
 export function conflateRouteTags(
   config: NetworkConfig,
+  getTranslations: GetTranslations | undefined,
   tags: Tags,
   gtfsRoute: GtfsDetailedRoute,
   warnings: Set<string>,
@@ -224,6 +229,27 @@ export function conflateRouteTags(
           tagChanges.duration = `${hhmmss.fromSeconds(min, true)}-${hhmmss.fromSeconds(max, true)}`;
         }
       }
+    }
+  }
+
+  // 9. sync name/official_name ONLY if there are multilingual names,
+  //    since we can't have multilingual to/from/via
+  const translations: TranslationsObj = {};
+  if (getTranslations) {
+    for (const routeId of gtfsRoute.rlnRouteIds) {
+      Object.assign(
+        translations,
+        getTranslations(
+          TranslationsTableName.ROUTES,
+          'route_long_name',
+          routeId,
+          gtfsRoute.rln,
+        ),
+      );
+    }
+    if (gtfsRoute.rln && !!Object.keys(translations).length) {
+      const nameDiff = conflateName(config, tags, gtfsRoute.rln, translations);
+      Object.assign(tagChanges, nameDiff);
     }
   }
 

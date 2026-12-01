@@ -189,8 +189,8 @@ importers:
         specifier: ^0.2.0
         version: 0.2.0
       gtfs-types:
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.1.0
+        version: 6.1.0
       idb-keyval:
         specifier: ^6.2.1
         version: 6.3.0
@@ -3080,8 +3080,8 @@ packages:
     resolution: {integrity: sha512-6/u3SWiWrKUll95d/vq40MO6QPAdxq4VbJ9Am98C9oOKCkAJzHag3o/je0uvsrEY7djywGfo1YfBmgaIq+RSmw==}
     engines: {node: '>=18'}
 
-  gtfs-types@6.0.0:
-    resolution: {integrity: sha512-jbGGG1uGRTdLFy9eb0x1BBdZKXXvmDakkjuAtuPdgfVeXbrjYw3RGmv9cdIU7SKjEz/qsKp6z+gRbPEJCXwY0g==}
+  gtfs-types@6.1.0:
+    resolution: {integrity: sha512-vT5UXwq1kB1sDMmI5WcWKAtzGZ7hxDACVuLvCF8xJyTMG0O/RKh4u1DQozo9Gxv5osEDgeUr1tBn1Yofk/qhOg==}
 
   h3-js@4.4.0:
     resolution: {integrity: sha512-DvJh07MhGgY2KcC4OeZc8SSyA+ZXpdvoh6uCzGpoKvWtZxJB+g6VXXC1+eWYkaMIsLz7J/ErhOalHCpcs1KYog==}
@@ -7222,11 +7222,11 @@ snapshots:
   gtfs-sqlite@0.2.0:
     dependencies:
       '@sqlite.org/sqlite-wasm': 3.49.1-build4
-      gtfs-types: 6.0.0
+      gtfs-types: 6.1.0
       papaparse: 5.7.0
       unzipit: 1.4.3
 
-  gtfs-types@6.0.0: {}
+  gtfs-types@6.1.0: {}
 
   h3-js@4.4.0: {}
 

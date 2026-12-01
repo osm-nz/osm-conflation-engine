@@ -1,9 +1,11 @@
-import type { Stop } from 'gtfs-types';
+import { type Stop, TranslationsTableName } from 'gtfs-types';
 import type { Tags } from 'osm-api';
 import { getOsmRef, getStopCode } from '../../helpers/data.js';
 import type { NetworkConfig } from '../../types/config.def.js';
-import { normalizeName, transformName } from './conflateStopTags.js';
+import type { GetTranslations } from '../translations.ts';
 import { deleteIgnoredTags } from './tagHelpers.js';
+import { transformName } from './conflateStopTags.js';
+import { conflateName } from './conflateName.ts';
 
 const transformStationName = (name: string) =>
   name
@@ -12,6 +14,7 @@ const transformStationName = (name: string) =>
 
 export function conflateStationTags(
   config: NetworkConfig,
+  getTranslations: GetTranslations | undefined,
   tags: Tags,
   gtfsItem: Stop,
 ) {
@@ -30,15 +33,19 @@ export function conflateStationTags(
   }
 
   // 2. sync name/official_name
-  const gtfsName = transformStationName(transformName(gtfsItem.stop_name!));
-  if (!tags.name) {
-    tagChanges.name = gtfsName;
-  } else if (
-    normalizeName(tags.name) !== normalizeName(gtfsName) &&
-    normalizeName(tags.official_name) !== normalizeName(gtfsName)
-  ) {
-    // respect existing names, so add the GTFS name to the official_name tag
-    tagChanges.official_name = gtfsName;
+  const translations = getTranslations?.(
+    TranslationsTableName.STOPS,
+    'stop_name',
+    gtfsItem.stop_id,
+    gtfsItem.stop_name,
+  );
+
+  const gtfsName =
+    gtfsItem.stop_name &&
+    transformStationName(transformName(gtfsItem.stop_name));
+  if (gtfsName) {
+    const nameDiff = conflateName(config, tags, gtfsName, translations);
+    Object.assign(tagChanges, nameDiff);
   }
 
   deleteIgnoredTags(config, tagChanges);

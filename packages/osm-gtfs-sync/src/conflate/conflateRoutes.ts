@@ -20,17 +20,23 @@ import {
 import type { Count } from '../types/general.def.js';
 import {
   NON_MEANINGFUL_ROUTE_TAGS,
+  NON_MEANINGFUL_ROUTE_TAGS_RE,
   conflateRouteTags,
 } from './tags/conflateRouteTags.js';
 import { conflateRelationMembers } from './tags/conflateRelationMembers.js';
 import { Flags, type Journey, flagsToString } from './conflateStops.js';
 import { getAllPossibleNetworks } from './tags/conflateStopTags.ts';
+import type { GetTranslations } from './translations.ts';
 import type { ConflationResult } from './index.js';
 
 /** only edit the tags if at least 1 tag is meaningful */
 const anyMeaningfulTagChanges = (tagChanges: Tags) =>
   !!Object.keys(tagChanges).length &&
-  !Object.keys(tagChanges).every((tag) => NON_MEANINGFUL_ROUTE_TAGS.has(tag));
+  !Object.keys(tagChanges).every(
+    (tag) =>
+      NON_MEANINGFUL_ROUTE_TAGS.has(tag) ||
+      NON_MEANINGFUL_ROUTE_TAGS_RE.test(tag),
+  );
 
 function getRanking(config: NetworkConfig, relation: OsmRelation) {
   const refTag = getOsmRef('route', config, relation.tags).key;
@@ -212,6 +218,7 @@ function getExpectedStops(
 
 export async function conflateRoutes(
   config: NetworkConfig,
+  getTranslations: GetTranslations | undefined,
   osmRaw: OsmFeature[],
   comms: SqlWorker,
   conflationResult: ConflationResult,
@@ -394,6 +401,7 @@ export async function conflateRoutes(
         // 1. Check tags on the route relation
         const tagChanges = conflateRouteTags(
           config,
+          getTranslations,
           bestMatch[0].relation.tags!,
           gtfsRoute,
           warnings,
@@ -430,6 +438,7 @@ export async function conflateRoutes(
 
       const tagChanges = conflateRouteTags(
         config,
+        getTranslations,
         routeMaster.tags!,
         gtfsRoute,
         warnings,
@@ -543,6 +552,7 @@ export async function conflateRoutes(
         // 1. Check tags on the route relation
         const tagChanges = conflateRouteTags(
           config,
+          getTranslations,
           osmRoute.tags!,
           gtfsRoute,
           warnings,
@@ -586,11 +596,17 @@ export async function conflateRoutes(
             type: 'GeometryCollection',
             geometries: [],
           },
-          // @ts-expect-error -- typedefs are wrong
           properties: {
             type: 'route',
-            ...conflateRouteTags(config, {}, gtfsRoute, warnings, 'PTv1'),
-            __members: expectedOsmStops,
+            ...conflateRouteTags(
+              config,
+              getTranslations,
+              {},
+              gtfsRoute,
+              warnings,
+              'PTv1',
+            ),
+            __members: <never>expectedOsmStops,
           },
         });
       }

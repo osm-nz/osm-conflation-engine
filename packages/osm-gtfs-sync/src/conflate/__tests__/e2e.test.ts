@@ -55,6 +55,7 @@ describe(conflate, () => {
       'connecting to sqlite database in the WebWorker…',
       'Calculating Bbox from GTFS stops...',
       'Fetching OSM data from overpass...',
+      'Loading translations...',
       'conflating stops...',
       'conflating stations...',
       'conflating routes...',

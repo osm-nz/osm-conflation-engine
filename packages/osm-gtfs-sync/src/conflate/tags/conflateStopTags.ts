@@ -1,6 +1,7 @@
 import {
   LocationType,
   type Stop,
+  TranslationsTableName,
   VehicleType,
   WheelchairBoardingType,
 } from 'gtfs-types';
@@ -8,7 +9,9 @@ import type { Tags } from 'osm-api';
 import type { Network, NetworkConfig } from '../../types/config.def.js';
 import { getStopTagsForTransportMode } from '../../helpers/tagging.js';
 import { getBaseRole, getOsmRef } from '../../helpers/data.js';
+import type { GetTranslations } from '../translations.ts';
 import { deleteIgnoredTags } from './tagHelpers.js';
+import { conflateName } from './conflateName.ts';
 
 // no point editting a node if it's purely to edit these tags
 export const NON_MEANINGFUL_TAGS = new Set([
@@ -27,8 +30,10 @@ export const NON_MEANINGFUL_TAGS = new Set([
   'gtfs:name',
   'gtfs:stop_id',
 ]);
+export const NON_MEANINGFUL_TAGS_RE = /^(official_)?name:(.+)$/i;
 
 export const transformName = (name: string) =>
+  // TODO: this should be moved into the respective config files
   name
     .replace(' Train Station', '')
     .replace(' Ferry Terminal', '')
@@ -63,6 +68,7 @@ export function getAllPossibleNetworks(network: Network): string[] {
 
 export function conflateStopTags(
   config: NetworkConfig,
+  getTranslations: GetTranslations | undefined,
   tags: Tags,
   gtfsModeOfTransports: Set<VehicleType>,
   gtfsItem: Stop,
@@ -162,26 +168,17 @@ export function conflateStopTags(
   }
 
   // 5. sync name/official_name
-  const gtfsName = transformName(gtfsItem.stop_name!);
+  const translations = getTranslations?.(
+    TranslationsTableName.STOPS,
+    'stop_name',
+    gtfsItem.stop_id,
+    gtfsItem.stop_name,
+  );
 
-  if (!tags.name) {
-    // no name, so add it
-    tagChanges.name = gtfsName;
-  } else if (
-    config.overrideExistingNames &&
-    normalizeName(tags.name) !== normalizeName(gtfsName)
-  ) {
-    // optional mode:
-    // we forcefully override the name tag
-    tagChanges.name = gtfsName;
-    if (tags.official_name) tagChanges.official_name = '🗑️';
-  } else if (
-    normalizeName(tags.name) !== normalizeName(gtfsName) &&
-    normalizeName(tags.official_name) !== normalizeName(gtfsName)
-  ) {
-    // default mode:
-    // respect existing names, so add the GTFS name to the official_name tag
-    tagChanges.official_name = gtfsName;
+  const gtfsName = gtfsItem.stop_name && transformName(gtfsItem.stop_name);
+  if (gtfsName) {
+    const nameDiff = conflateName(config, tags, gtfsName, translations);
+    Object.assign(tagChanges, nameDiff);
   }
 
   // 6. sync local_ref. We also accept loc_ref, but not both
@@ -204,7 +201,7 @@ export function conflateStopTags(
   if (finalishTags.ref && finalishTags.ref === finalishTags.local_ref) {
     tagChanges.local_ref = '🗑️';
   }
-  if (finalishTags.ref && finalishTags.ref === finalishTags.name) {
+  if (gtfsName && finalishTags.ref && finalishTags.ref === finalishTags.name) {
     tagChanges.name = gtfsName;
     if (finalishTags.official_name) tagChanges.official_name = '🗑️';
   }
