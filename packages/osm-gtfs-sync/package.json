@@ -14,10 +14,9 @@
     "gtfs-sqlite": "^0.2.0",
     "gtfs-types": "^6.1.0",
     "idb-keyval": "^6.2.1",
-    "leaflet": "^1.9.4",
+    "maplibre-gl": "catalog:",
     "md5": "^2.3.0",
-    "osm-api": "catalog:",
-    "react-leaflet": "^5.0.0"
+    "osm-api": "catalog:"
   },
   "peerDependencies": {
     "@mantine/core": "catalog:",
@@ -31,7 +30,6 @@
     "@osm-conflation-engine/cli": "workspace:",
     "@osm-conflation-engine/server": "workspace:",
     "@types/geojson": "catalog:",
-    "@types/leaflet": "^1.9.17",
     "@types/md5": "^2.3.5",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

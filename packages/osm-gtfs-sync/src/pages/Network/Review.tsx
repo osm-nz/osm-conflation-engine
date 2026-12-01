@@ -1,16 +1,14 @@
-import { memo } from 'react';
-import { MapContainer, Rectangle, TileLayer } from 'react-leaflet';
+import { memo, useMemo } from 'react';
 import { CommsChannel } from 'gtfs-sqlite';
 import type { ConflationResult } from '../../conflate/index.js';
 import type { NetworkConfig } from '../../types/config.def.js';
-import { bboxToCentroid } from '../../helpers/geo.js';
 import { ProgressBar } from '../../components/ProgressBar.js';
+import { BboxMap, type BboxRectangle } from '../../components/BboxMap.js';
 import { downloadBlob } from '../../helpers/js.js';
 import { RenderStops } from './Results/RenderStops.js';
 import { RenderStations } from './Results/RenderStations.js';
 import { RenderRoutes } from './Results/RenderRoutes.js';
 import type { PatchFiles } from './index.tsx';
-import 'leaflet/dist/leaflet.css';
 
 export type OnSelect = (newPatchFiles: PatchFiles) => void;
 
@@ -19,8 +17,12 @@ export const Review = memo<{
   result: ConflationResult;
   onSelect: OnSelect;
 }>(({ network, result, onSelect }) => {
-  const eitherBbox = network.bbox || result.bbox;
-  const centroid = eitherBbox && bboxToCentroid(eitherBbox);
+  const rectangles = useMemo(() => {
+    const list: BboxRectangle[] = [];
+    if (network.bbox) list.push({ bbox: network.bbox, colour: 'teal' });
+    if (result.bbox) list.push({ bbox: result.bbox, colour: 'pink' });
+    return list;
+  }, [network.bbox, result.bbox]);
 
   return (
     <>
@@ -95,37 +97,7 @@ export const Review = memo<{
       >
         Export sqlite3 DB dump
       </button>
-      {centroid && (
-        <MapContainer
-          style={{ width: '50vw', height: '50vw' }}
-          center={[centroid.lat, centroid.lon]}
-          zoom={6}
-        >
-          <TileLayer
-            crossOrigin
-            attribution='&copy; <a href="https://osm.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          {network.bbox && (
-            <Rectangle
-              bounds={[
-                [network.bbox.minLat, network.bbox.minLon],
-                [network.bbox.maxLat, network.bbox.maxLon],
-              ]}
-              pathOptions={{ color: 'teal' }}
-            />
-          )}
-          {result.bbox && (
-            <Rectangle
-              bounds={[
-                [result.bbox.minLat, result.bbox.minLon],
-                [result.bbox.maxLat, result.bbox.maxLon],
-              ]}
-              pathOptions={{ color: 'pink' }}
-            />
-          )}
-        </MapContainer>
-      )}
+      {!!rectangles.length && <BboxMap rectangles={rectangles} />}
       <span style={{ color: 'pink' }}>Pink</span> = extent of the GTFS data{' '}
       <br />
       <span style={{ color: 'teal' }}>Teal</span> = custom extent used by this
