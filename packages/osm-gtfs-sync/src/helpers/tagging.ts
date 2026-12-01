@@ -15,7 +15,10 @@ export function getRouteTagsForTransportMode(
     case VehicleType.NIGHT_BUS:
     case VehicleType.SPECIAL_COACH:
     case VehicleType.REGIONAL_COACH:
+    case VehicleType.PUBLIC_SERVICE_BUS:
     case VehicleType.RAIL_REPLACEMENT_BUS:
+    case VehicleType.DEMAND_RESPONSIVE_BUS:
+    case VehicleType.ALL_BUS:
     case VehicleType.BUS: {
       return { route: 'bus' };
     }
