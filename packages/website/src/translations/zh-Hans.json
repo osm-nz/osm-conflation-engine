@@ -60,7 +60,7 @@
   "IgnoredPage.col_when": "时间",
   "IgnoredPage.loginReason": "审核删除需要登录 OpenStreetMap，以便其他人能看到每项决定是由谁做出的。",
   "IgnoredPage.review": "审核 {$count} 项删除",
-  "ImportRules.description": "你必须遵守{#a}OSM 导入指南{/a}。你的账户不符合第 2.5 节的规定 – 用户名必须以 {#code}_import{/code} 结尾。",
+  "ImportRules.description": "你必须遵守{#a}OSM 导入指南{/a}。你的账户不符合第 2.5 节的规定 – 用户名必须以 {#code}_import{/code} 结尾。如果你只是查看数据而不上传，则可以忽略此警告。",
   "ImportRules.title": "提醒：导入规则",
   "ImportStep.download_osmChange": "下载为 osmChange",
   "ImportStep.download_osmPatch": "下载为 osmPatch",

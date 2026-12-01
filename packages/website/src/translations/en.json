@@ -60,7 +60,7 @@
   "IgnoredPage.col_when": "When",
   "IgnoredPage.loginReason": "Logging into OpenStreetMap is required to review deletions, so that others can see who made each decision.",
   "IgnoredPage.review": ".input {$count :integer}\n.match $count\none {{Review {$count} deletion}}\n*   {{Review {$count} deletions}}",
-  "ImportRules.description": "You must follow the {#a}OSM import guidelines{/a}. Your account does not adhere to §2.5 – the username must end with {#code}_import{/code}.",
+  "ImportRules.description": "You must follow the {#a}OSM import guidelines{/a}. Your account does not adhere to §2.5 – the username must end with {#code}_import{/code}. If you are only looking at data and not uploading, then you can ignore this warning.",
   "ImportRules.title": "Reminder: Import Rules",
   "ImportStep.download_osmChange": "Download as osmChange",
   "ImportStep.download_osmPatch": "Download as osmPatch",
