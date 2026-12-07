@@ -4,6 +4,7 @@ import {
   GTFSBool,
   LocationType,
   type RouteId,
+  type ServiceId,
   type Stop,
   type StopId,
   type TripId,
@@ -30,6 +31,17 @@ import {
   getAllPossibleNetworks,
 } from './tags/conflateStopTags.js';
 import type { GetTranslations } from './translations.ts';
+import {
+  type Departure,
+  type Headway,
+  type ScheduleTags,
+  getHeadway,
+  getScheduleByStopId,
+  getScheduleTags,
+  getTypicalWeek,
+  loadCalendar,
+} from './timetable/schedule.ts';
+import { mergeHeadways } from './timetable/timetableHelpers.ts';
 
 export enum Flags {
   None = 0,
@@ -78,6 +90,7 @@ type RawPatternStop = [
 
 type RawPatternTrip = [
   tripId: TripId,
+  serviceId: ServiceId,
   headsign: string | null,
   wheelchair: GTFSBool | null,
   bicycle: GTFSBool | null,
@@ -101,6 +114,9 @@ export interface Journey {
   stopIds: JourneyStop[];
   /** length of each trip in seconds */
   duration: number[];
+  departures: Departure[];
+  headway: Headway | undefined;
+  schedule: ScheduleTags;
   /** true if common enough to be included in OSM */
   keep: boolean;
   match?: { rId: number };
@@ -116,6 +132,8 @@ export interface GtfsDetailedRoute {
   operators: string[];
   tripIds: Set<TripId>;
   journeys: Journey[];
+  /** the schedule of the entire route (only use for PTv1) */
+  schedule: ScheduleTags;
   ignore: boolean;
   match?: { PTv: 1 | 2; rId: number };
 }
@@ -241,6 +259,8 @@ export async function conflateStops(
     r: await comms.getColumns('routes'),
   };
 
+  const calendar = await loadCalendar(comms);
+
   const operatorsByRsn = Object.groupBy(
     await comms.exec<
       Merged<
@@ -299,6 +319,7 @@ export async function conflateStops(
         json_array(
           ${/** this is building {@link RawPatternTrip} */ ''}
           t.trip_id,
+          t.service_id,
           ${cols.t.has('trip_headsign') ? 't.trip_headsign' : 'NULL'},
           ${cols.t.has('wheelchair_accessible') ? 't.wheelchair_accessible' : 'NULL'},
           ${cols.t.has('bikes_allowed') ? 't.bikes_allowed' : 'NULL'},
@@ -325,7 +346,8 @@ export async function conflateStops(
     [rsn: string]: {
       [patternKey: string]: {
         stopIds: JourneyStop[];
-        journey: Omit<Journey, 'stopIds' | 'keep'>;
+        journey: Omit<Journey, 'stopIds' | 'keep' | 'headway' | 'schedule'>;
+        isInFrequenciesTxt: boolean;
       };
     };
   } = {};
@@ -352,6 +374,7 @@ export async function conflateStops(
         config.overrideTransportModes?.[row.route_short_name] || row.route_type,
       tripIds: new Set<string>(),
       journeys: [],
+      schedule: {},
       ignore: !!config.ignoreRoutes?.includes(row.route_short_name),
     };
 
@@ -410,10 +433,12 @@ export async function conflateStops(
         wheelchair: new Set(),
         bicycle: new Set(),
         duration: [],
+        departures: [],
       },
+      isInFrequenciesTxt: false,
     };
-    const { stopIds, journey } =
-      patternsByRsn[row.route_short_name][patternKey];
+    const pattern = patternsByRsn[row.route_short_name][patternKey];
+    const { stopIds, journey } = pattern;
 
     // merge the flags together for each stop
     for (let i = 0; i < sequence.length; i++) {
@@ -422,40 +447,84 @@ export async function conflateStops(
 
     const rawTrips = JSON.parse(row.trips);
     for (const rawTrip of rawTrips) {
-      const [tripId, headsign, wheelchair, bicycle, startTime, endTime] =
-        rawTrip;
+      const [
+        tripId,
+        serviceId,
+        headsign,
+        wheelchair,
+        bicycle,
+        startTime,
+        endTime,
+      ] = rawTrip;
       gtfsRouteData[row.route_short_name].tripIds.add(tripId);
 
       journey.tripIds.push(tripId);
       if (headsign) journey.headsigns.add(headsign);
       journey.wheelchair.add(wheelchair || GTFSBool.NOT_SPECIFIED);
       journey.bicycle.add(bicycle || GTFSBool.NOT_SPECIFIED);
+      if (calendar.tripIdsInFrequenciesTxt.has(tripId)) {
+        pattern.isInFrequenciesTxt = true;
+      }
 
       if (startTime && endTime) {
-        const duration =
-          hhmmss.toSeconds(endTime) - hhmmss.toSeconds(startTime);
+        const start = hhmmss.toSeconds(startTime);
+        const end = hhmmss.toSeconds(endTime);
+        const duration = end - start;
         if (duration) journey.duration.push(duration);
+        journey.departures.push({ serviceId, start, end });
       }
     }
   }
 
   for (const rsn in gtfsRouteData) {
-    gtfsRouteData[rsn].journeys = Object.values(patternsByRsn[rsn]).map(
-      ({ stopIds, journey }): Journey => {
+    const patterns = Object.values(patternsByRsn[rsn]);
+    gtfsRouteData[rsn].journeys = patterns.map(
+      ({ stopIds, journey, isInFrequenciesTxt: hasFrequencies }): Journey => {
         // less than TRIP_PERCENT_THRESHOLD% of trips stop here, so it must be a special
         // stop e.g. the night-bus version of the 82
         const keep =
           (journey.tripIds.length / gtfsRouteData[rsn].tripIds.size) * 100 >=
             TRIP_PERCENT_THRESHOLD || !!config.includeAllStops;
 
+        const week =
+          calendar.serviceCalendar && !hasFrequencies
+            ? getTypicalWeek(journey.departures, calendar.serviceCalendar)
+            : undefined;
+        const headway = week && getHeadway(week);
+
         return {
           ...journey,
           stopIds,
           keep,
+          headway,
+          schedule: getScheduleTags(week, headway),
         };
       },
     );
+
+    // for PTv1, schedule/interval is only supported for simple cases (one journey per direction)
+    const keptJourneys = gtfsRouteData[rsn].journeys.filter((j) => j.keep);
+    const week =
+      calendar.serviceCalendar && !patterns.some((p) => p.isInFrequenciesTxt)
+        ? getTypicalWeek(
+            keptJourneys.flatMap((j) => j.departures),
+            calendar.serviceCalendar,
+          )
+        : undefined;
+    gtfsRouteData[rsn].schedule = getScheduleTags(
+      week,
+      keptJourneys.length <= 2
+        ? mergeHeadways(keptJourneys.map((j) => j.headway))
+        : undefined,
+    );
   }
+
+  const scheduleByStopId = await getScheduleByStopId(
+    config,
+    comms,
+    calendar.serviceCalendar,
+    calendar.tripIdsInFrequenciesTxt,
+  );
 
   // store which stops are actually in use, so that we don't add disused ones.
   // also store the stop's mode of transport.
@@ -577,6 +646,7 @@ export async function conflateStops(
           modeOfTransports,
           gtfsItem,
           stopCode,
+          scheduleByStopId[gtfsItem.stop_id],
           warnings,
         ),
       },
@@ -610,6 +680,7 @@ export async function conflateStops(
           modeOfTransports,
           gtfsItem,
           stopCode,
+          scheduleByStopId[gtfsItem.stop_id],
           warnings,
         );
 

@@ -91,7 +91,13 @@ export interface NetworkConfig {
 
   /** tags that should not be conflated */
   ignoreTags?: (
-    'colour' | 'wheelchair' | 'bicycle' | 'duration' | 'operator[:*]'
+    | 'colour'
+    | 'wheelchair'
+    | 'bicycle'
+    | 'duration'
+    | 'operator[:*]'
+    | 'service_times'
+    | 'interval'
   )[];
   /**
    * you can change the mode of transport for certain route if they're defined wrong

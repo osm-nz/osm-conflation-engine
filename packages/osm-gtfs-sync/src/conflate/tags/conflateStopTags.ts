@@ -10,6 +10,7 @@ import type { Network, NetworkConfig } from '../../types/config.def.js';
 import { getStopTagsForTransportMode } from '../../helpers/tagging.js';
 import { getBaseRole, getOsmRef } from '../../helpers/data.js';
 import type { GetTranslations } from '../translations.ts';
+import type { ScheduleTags } from '../timetable/schedule.ts';
 import { deleteIgnoredTags } from './tagHelpers.js';
 import { conflateName } from './conflateName.ts';
 
@@ -25,6 +26,8 @@ export const NON_MEANINGFUL_TAGS = new Set([
   'operator:wikipedia',
   'public_transport',
   'bus',
+  'service_times',
+  'interval',
   // crap that we remove:
   'gtfs:id',
   'gtfs:name',
@@ -73,6 +76,7 @@ export function conflateStopTags(
   gtfsModeOfTransports: Set<VehicleType>,
   gtfsItem: Stop,
   gtfsStopCode: string,
+  schedule: ScheduleTags | undefined,
   warnings: Set<string>,
 ) {
   const tagChanges: Tags = {};
@@ -230,6 +234,19 @@ export function conflateStopTags(
     tags.wheelchair !== 'no'
   ) {
     tagChanges.wheelchair = 'no';
+  }
+
+  // 10. sync service_times & interval, skip if the stop is serviced by
+  //     multiple networks (bc then we don't know the overall timetable)
+  if (
+    !isEntrance &&
+    !((tagChanges.network || tags.network)?.split(';').length > 1)
+  ) {
+    for (const [key, value] of Object.entries(schedule || {})) {
+      if (value && tags[key] !== value) {
+        tagChanges[key] = value;
+      }
+    }
   }
 
   deleteIgnoredTags(config, tagChanges);

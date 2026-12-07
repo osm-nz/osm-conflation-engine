@@ -16,6 +16,8 @@ export const NON_MEANINGFUL_ROUTE_TAGS = new Set([
   'via',
   'colour',
   'duration',
+  'service_times',
+  'interval',
   'name',
 ]);
 export const NON_MEANINGFUL_ROUTE_TAGS_RE = /^(official_)?name:(.+)$/i;
@@ -250,6 +252,16 @@ export function conflateRouteTags(
     if (gtfsRoute.rln && !!Object.keys(translations).length) {
       const nameDiff = conflateName(config, tags, gtfsRoute.rln, translations);
       Object.assign(tagChanges, nameDiff);
+    }
+  }
+
+  // 10. conflate service_times & interval
+  if (journey !== 'ROUTE_MASTER') {
+    const schedule = journey === 'PTv1' ? gtfsRoute.schedule : journey.schedule;
+    for (const [key, value] of Object.entries(schedule || {})) {
+      if (value && tags[key] !== value) {
+        tagChanges[key] = value;
+      }
     }
   }
 

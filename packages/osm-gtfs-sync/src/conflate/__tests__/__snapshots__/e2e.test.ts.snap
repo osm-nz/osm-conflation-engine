@@ -108,6 +108,7 @@ exports[`conflate > works for a full example feed > routes 1`] = `
             "operator": "Autobüs Ltd",
             "ref": "813",
             "route": "bus",
+            "service_times": "10:00-10:05",
             "type": "route",
           },
           "type": "Feature",
@@ -156,6 +157,7 @@ exports[`conflate > works for a full example feed > routes 1`] = `
             "name:mi": "Te Tere Baysw-Tāone",
             "official_name": "Baysw-City Express",
             "operator": "Autobüs Ltd",
+            "service_times": "08:00-09:35",
             "wheelchair": "yes",
           },
           "type": "Feature",
@@ -190,6 +192,7 @@ exports[`conflate > works for a full example feed > routes 1`] = `
             "network:wikidata": "Q12345",
             "official_name": "Baysw-City Express",
             "operator": "Autobüs Ltd",
+            "service_times": "17:00-17:30",
             "wheelchair": "yes",
           },
           "type": "Feature",
@@ -338,6 +341,18 @@ exports[`conflate > works for a full example feed > stops 1`] = `
           "bicycle": Set {
             1,
           },
+          "departures": [
+            {
+              "end": 30600,
+              "serviceId": "S1",
+              "start": 28800,
+            },
+            {
+              "end": 34500,
+              "serviceId": "S1",
+              "start": 32400,
+            },
+          ],
           "duration": [
             1800,
             2100,
@@ -345,9 +360,13 @@ exports[`conflate > works for a full example feed > stops 1`] = `
           "headsigns": Set {
             "City Centre",
           },
+          "headway": undefined,
           "keep": true,
           "match": {
             "rId": 20,
+          },
+          "schedule": {
+            "service_times": "08:00-09:35",
           },
           "stopIds": [
             {
@@ -375,15 +394,26 @@ exports[`conflate > works for a full example feed > stops 1`] = `
           "bicycle": Set {
             2,
           },
+          "departures": [
+            {
+              "end": 63000,
+              "serviceId": "S1",
+              "start": 61200,
+            },
+          ],
           "duration": [
             1800,
           ],
           "headsigns": Set {
             "Bayswater",
           },
+          "headway": undefined,
           "keep": true,
           "match": {
             "rId": 21,
+          },
+          "schedule": {
+            "service_times": "17:00-17:30",
           },
           "stopIds": [
             {
@@ -419,6 +449,9 @@ exports[`conflate > works for a full example feed > stops 1`] = `
         "R1",
       ],
       "rsn": "802X",
+      "schedule": {
+        "service_times": "08:00-17:30",
+      },
       "tripIds": Set {
         "T1",
         "T2",
@@ -434,13 +467,24 @@ exports[`conflate > works for a full example feed > stops 1`] = `
           "bicycle": Set {
             0,
           },
+          "departures": [
+            {
+              "end": 36300,
+              "serviceId": "S1",
+              "start": 36000,
+            },
+          ],
           "duration": [
             300,
           ],
           "headsigns": Set {
             "Devonport",
           },
+          "headway": undefined,
           "keep": true,
+          "schedule": {
+            "service_times": "10:00-10:05",
+          },
           "stopIds": [
             {
               "flags": 1,
@@ -467,6 +511,9 @@ exports[`conflate > works for a full example feed > stops 1`] = `
         "R2",
       ],
       "rsn": "813",
+      "schedule": {
+        "service_times": "10:00-10:05",
+      },
       "tripIds": Set {
         "T4",
       },
@@ -611,6 +658,7 @@ exports[`conflate > works for a full example feed > stops 1`] = `
           "network:wikidata": "Q12345",
           "public_transport": "platform",
           "ref": "103",
+          "service_times": "08:30-17:00",
         },
         "type": "Feature",
       },
@@ -659,6 +707,7 @@ exports[`conflate > works for a full example feed > stops 1`] = `
           "name": "Taka Bus Interchange, Stop B",
           "network": "Autobüs",
           "network:wikidata": "Q12345",
+          "service_times": "10:00-17:30",
           "wheelchair": "yes",
         },
         "type": "Feature",

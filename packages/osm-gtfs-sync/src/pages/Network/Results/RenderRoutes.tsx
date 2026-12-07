@@ -10,13 +10,13 @@ export const RenderDuration: React.FC<{
 }> = ({ durations }) => {
   const set = new Set(durations);
 
-  if (set.size === 1) return <>{Math.round(durations[0] / 60)}mins</>;
+  if (set.size === 1) return <>{Math.round(durations[0] / 60)}mins duration</>;
 
   const min = Math.min(...durations);
   const max = Math.max(...durations);
   return (
     <>
-      {(min / 60) | 0}-{(max / 60) | 0}mins
+      {(min / 60) | 0}-{(max / 60) | 0}mins duration
     </>
   );
 };
@@ -99,7 +99,11 @@ export const RenderRoutes: React.FC<{
                     {journey.wheelchair.has(GTFSBool.NO) ? '⛔️' : ''}
                     {journey.bicycle.has(GTFSBool.YES) ? '🚲' : ''}
                     {journey.bicycle.has(GTFSBool.NO) ? '🚳' : ''}
-                    <RenderDuration durations={journey.duration} />
+                    <RenderDuration durations={journey.duration} />,{' '}
+                    {journey.schedule.interval &&
+                      `every ${journey.schedule.interval} mins, `}
+                    {journey.schedule.service_times &&
+                      `from ${journey.schedule.service_times}.`}
                   </li>
                 ))}
               </ul>
