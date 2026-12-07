@@ -54,6 +54,210 @@ export const AU: NetworkConfig[] = [
       'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
   },
   {
+    code: 'AU-QLD-Translink-BOW',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/BOW_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-BUN',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/BUN_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-CNS',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/CNS_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-GLT',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/GLT_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-GYM',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/GYM_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-INN',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/INN_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-KIL',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/KIL_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-MKY',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/MKY_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-MAG',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/MAG_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-MIF',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/MIF_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-MAL',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/MAL_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-MHB',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/MHB_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-NSI',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/NSI_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-RKY',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/RKY_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-TWB',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/TWB_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-TSV',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/TSV_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
+    code: 'AU-QLD-Translink-WAR',
+    region: 'AU-QLD',
+    networkName: 'Translink',
+    networkWikidata: 'Q7833625',
+    gtfsSource: {
+      mode: 'automatic',
+      url: 'https://gtfsrt.api.translink.com.au/GTFS/WAR_GTFS.zip',
+    },
+    licenseWaiverUrl:
+      'https://osm.wiki/Contributors#Department_of_Transport_and_Main_Roads',
+  },
+  {
     code: 'AU-QLD-Translink-WHT',
     region: 'AU-QLD',
     networkName: 'Translink',
