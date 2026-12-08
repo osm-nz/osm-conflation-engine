@@ -71,6 +71,7 @@ export const DataWrapper: React.FC<PropsWithChildren> = ({ children }) => {
   const homePageItems = useMemo(() => {
     return [
       ...(allProjects || [])
+        .filter((p) => !p.refTag.startsWith('::noref::')) // temporary skip these until the FE is upgraded
         .filter((p) => p.operator.startsWith('https://')) // only OIDC-verified rows
         .map(projectToHomePageItem),
       ...(extraInfo?.metadata || [])
