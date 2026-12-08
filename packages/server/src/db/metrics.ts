@@ -12,6 +12,7 @@ export const ConfigSchema = z.object({
     region: z.string(),
     license_waiver_url: z.string(),
     taginfo_project_url: z.string().optional(),
+    image_url: z.string().optional(),
   }),
 
   source_data: z.object({

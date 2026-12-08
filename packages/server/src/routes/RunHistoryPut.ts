@@ -84,7 +84,7 @@ export class RunHistoryPut extends OpenAPIRoute {
 
     const region = data.body.config.metadata.region;
 
-    const image = data.query.skipDerivedData
+    let image = data.query.skipDerivedData
       ? undefined
       : await getImageFromOsmWikibase(data.body.config.merge.osm_key).catch(
           (ex) => {
@@ -92,6 +92,8 @@ export class RunHistoryPut extends OpenAPIRoute {
             return undefined;
           },
         );
+
+    image ||= data.body.config.metadata.image_url || undefined;
 
     const regionFlagImage = data.query.skipDerivedData
       ? undefined

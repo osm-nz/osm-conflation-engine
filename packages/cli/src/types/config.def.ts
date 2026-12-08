@@ -18,6 +18,11 @@ export interface Config {
      * https://github.com/taginfo/taginfo-projects
      */
     taginfo_project_url?: string;
+    /**
+     * optional, used for the homepage. this is only used if we can't find an
+     * image from the osmwiki's data item for the `ref:*` tag.
+     */
+    image_url?: string;
   };
 
   source_data: {
