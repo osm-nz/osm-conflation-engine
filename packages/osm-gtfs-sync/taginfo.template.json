@@ -18,14 +18,85 @@
     { "key": "route", "object_types": ["relation"] },
     { "key": "route_master", "object_types": ["relation"] },
 
-    { "key": "ref", "object_types": ["node", "relation"] },
-    { "key": "local_ref", "object_types": ["node", "relation"] },
-    { "key": "name", "object_types": ["node", "relation"] },
-    { "key": "official_name", "object_types": ["node", "relation"] },
-    { "key": "wheelchair", "object_types": ["node", "relation"] },
-    { "key": "bicycle", "value": "no", "object_types": ["node", "relation"] },
-    { "key": "bicycle", "value": "yes", "object_types": ["node", "relation"] },
-    { "key": "colour", "object_types": ["relation"] },
+    {
+      "key": "ref",
+      "object_types": ["node"],
+      "description": "for stops, this corresponds to GTFS's stop_code or stop_id"
+    },
+    {
+      "key": "ref",
+      "object_types": ["relation"],
+      "description": "for routes, this corresponds to GTFS's route_short_name"
+    },
+    {
+      "key": "local_ref",
+      "object_types": ["node"],
+      "description": "corresponds to GTFS's platform_code"
+    },
+    {
+      "key": "name",
+      "object_types": ["node", "relation"],
+      "description": "added to public transport stops and routes, along with name_name:*=* for translated names from GTFS's translations.txt"
+    },
+    {
+      "key": "official_name",
+      "object_types": ["node", "relation"],
+      "description": "added to public transport stops and routes if OSM is using a custom name, then the GTFS name goes into this tag instead (and official_name:*=* for translations)"
+    },
+    {
+      "key": "wheelchair",
+      "value": "yes",
+      "object_types": ["node", "relation"],
+      "description": "added to public transport stops and routes if the GTFS data defines `wheelchair_accessible`"
+    },
+    {
+      "key": "wheelchair",
+      "value": "no",
+      "object_types": ["node", "relation"],
+      "description": "added to public transport stops and routes if the GTFS data defines `wheelchair_accessible`"
+    },
+    {
+      "key": "bicycle",
+      "value": "no",
+      "object_types": ["node", "relation"],
+      "description": "added to public transport stops and routes if the GTFS data defines `bikes_allowed`"
+    },
+    {
+      "key": "bicycle",
+      "value": "yes",
+      "object_types": ["node", "relation"],
+      "description": "added to public transport stops and routes if the GTFS data defines `bikes_allowed`"
+    },
+    {
+      "key": "colour",
+      "object_types": ["relation"],
+      "description": "added to public transport relations where the GTFS data refines a colour"
+    },
+    {
+      "key": "duration",
+      "object_types": ["relation"],
+      "description": "automatically calculated and added to public transport routes if the route has a clear pattern."
+    },
+    {
+      "key": "interval",
+      "object_types": ["relation"],
+      "description": "automatically calculated and added to public transport routes if the route has a clear pattern."
+    },
+    {
+      "key": "interval",
+      "object_types": ["node"],
+      "description": "automatically calculated and added to public transport stops, based on every route that stops there. only applies to stops that are served by a single network."
+    },
+    {
+      "key": "service_times",
+      "object_types": ["relation"],
+      "description": "automatically calculated and added to public transport routes if the route has a clear pattern."
+    },
+    {
+      "key": "service_times",
+      "object_types": ["node"],
+      "description": "automatically calculated and added to public transport stops based on every route that stops there. service_times != opening_hours for a stop/station."
+    },
     { "key": "to", "object_types": ["relation"] },
     { "key": "from", "object_types": ["relation"] },
     { "key": "to:ref", "object_types": ["relation"] },
