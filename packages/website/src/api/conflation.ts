@@ -90,6 +90,11 @@ export function uploadTempFile(osmChange: OsmChange) {
   });
 }
 
-export type Project = Awaited<ReturnType<typeof getAllProjects>>[number];
-export type Lock = Awaited<ReturnType<typeof getLocks>>[number];
-export type IgnoredRow = Awaited<ReturnType<typeof getIgnoreList>>[number];
+type GetType<Func extends (...args: never[]) => Promise<unknown[]>> = Awaited<
+  ReturnType<Func>
+>[number];
+
+/* eslint-disable @typescript-eslint/no-empty-object-type */
+export interface Project extends GetType<typeof getAllProjects> {}
+export interface Lock extends GetType<typeof getLocks> {}
+export interface IgnoredRow extends GetType<typeof getIgnoreList> {}
