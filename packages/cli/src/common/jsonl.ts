@@ -1,4 +1,5 @@
 import { createReadStream, createWriteStream } from 'node:fs';
+import { once } from 'node:events';
 import { createInterface } from 'node:readline/promises';
 
 /** reads JSONL by parsing one line at a time */
@@ -23,7 +24,8 @@ export async function writeJsonL(filePath: string, rows: unknown[]) {
   const writeStream = createWriteStream(filePath, { encoding: 'utf8' });
 
   for (const row of rows) {
-    writeStream.write(JSON.stringify(row));
+    const ok = writeStream.write(JSON.stringify(row));
+    if (!ok) await once(writeStream, 'drain');
     writeStream.write('\n');
   }
 
