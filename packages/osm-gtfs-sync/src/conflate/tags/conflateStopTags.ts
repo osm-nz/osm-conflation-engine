@@ -29,6 +29,7 @@ export const NON_MEANINGFUL_TAGS = new Set([
   'service_times',
   'interval',
   // crap that we remove:
+  'gtfs:feed',
   'gtfs:id',
   'gtfs:name',
   'gtfs:stop_id',
