@@ -10,6 +10,7 @@ import type { SqlWorker } from 'gtfs-sqlite';
 import type { NetworkConfig } from '../../types/config.def.ts';
 import {
   MIN_DEPARTURES_PER_DAY,
+  OPENING_HOURS_MERGE_THRESHOLD,
   SCHEDULE_PATTERN_THRESHOLD,
 } from '../../config/_global.ts';
 import { hhmmss } from '../../helpers/js.ts';
@@ -225,20 +226,33 @@ export function getOpeningHours(week: TypicalWeek): string | undefined {
   );
   if (hasLateNightServices) return undefined;
 
-  const weekdaysBySpan: Record<string, Weekday[]> = {};
+  // group together days which have almost identical opening hours
+  const groups: { start: number; end: number; weekdays: Weekday[] }[] = [];
   for (const [_weekday, span] of Object.entries(spans)) {
     const weekday = <Weekday>_weekday;
     if (!span) continue;
     const [start, end] = span;
-    const key = `${hhmmss.fromSeconds(start, true)}-${hhmmss.fromSeconds(end > 24 * 60 * 60 ? end - 24 * 60 * 60 : end, true)}`;
-    weekdaysBySpan[key] ||= [];
-    weekdaysBySpan[key].push(weekday);
+    const group = groups.find(
+      (g) =>
+        Math.abs(g.start - start) < OPENING_HOURS_MERGE_THRESHOLD * 60 &&
+        Math.abs(g.end - end) < OPENING_HOURS_MERGE_THRESHOLD * 60,
+    );
+    if (group) {
+      group.start = Math.min(group.start, start);
+      group.end = Math.max(group.end, end);
+      group.weekdays.push(weekday);
+    } else {
+      groups.push({ start, end, weekdays: [weekday] });
+    }
   }
 
-  return Object.entries(weekdaysBySpan)
-    .map(([span, weekdays]) =>
-      weekdays.length === 7 ? span : `${formatWeekdays(weekdays)} ${span}`,
-    )
+  return groups
+    .map(({ start, end, weekdays }) => {
+      const time = `${hhmmss.fromSeconds(start, true)}-${hhmmss.fromSeconds(end > 24 * 60 * 60 ? end - 24 * 60 * 60 : end, true)}`;
+      return weekdays.length === 7
+        ? time
+        : `${formatWeekdays(weekdays)} ${time}`;
+    })
     .join('; ');
 }
 

@@ -21,3 +21,11 @@ export const HEADWAY_MAX_RATIO = 2;
  * that there is an interval.
  */
 export const MIN_DEPARTURES_PER_DAY = 4;
+
+/**
+ * if the opening_hours of two days differs by only X minutes, then both days will
+ * be merged together, using min(start) - max(end). For example:
+ * `Mo-Fr 06:01-22:59; Sa 06:00-23:01` would be merged into
+ * `Mo-Sa 06:00-23:01`
+ */
+export const OPENING_HOURS_MERGE_THRESHOLD = 5;
