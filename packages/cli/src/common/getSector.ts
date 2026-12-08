@@ -1,6 +1,7 @@
 import type { Geometry } from 'geojson';
 import {
   POLYGON_TO_CELLS_FLAGS,
+  gridPathCells,
   latLngToCell,
   polygonToCellsExperimental,
 } from 'h3-js';
@@ -26,9 +27,50 @@ export function getSector(
         ),
       ];
     }
-    case 'MultiPoint':
+
+    case 'MultiPoint': {
+      const grids = new Set<string>();
+      for (const [lon, lat] of geometry.coordinates) {
+        const grid = latLngToCell(lat!, lon!, resolution);
+        grids.add(grid);
+      }
+      return [...grids].toSorted();
+    }
+
     case 'LineString':
-    case 'MultiLineString':
+    case 'MultiLineString': {
+      // this is cheaper than polygonToCells
+      const grids = new Set<string>();
+      const lines =
+        geometry.type === 'LineString'
+          ? [geometry.coordinates]
+          : geometry.coordinates;
+      for (const line of lines) {
+        let prev: string | undefined;
+        for (const [lon, lat] of line) {
+          const grid = latLngToCell(lat!, lon!, resolution);
+          grids.add(grid);
+
+          // if we crossed a grid boundary, we might actually have
+          // crossed multiple grids, if we had an extremely long straight
+          // segment with no vertexes in the intermediate grids.
+          if (prev && grid !== prev) {
+            try {
+              for (const gridd of gridPathCells(prev, grid)) {
+                grids.add(gridd);
+              }
+            } catch {
+              // gridPathCells crashes for extremely long lines, which we
+              // can just ignore, because we'll never have lines that span
+              // the globe.
+            }
+          }
+          prev = grid;
+        }
+      }
+      return [...grids].toSorted();
+    }
+
     case 'Polygon': {
       return polygonToCellsExperimental(
         geometry.coordinates,

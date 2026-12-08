@@ -114,4 +114,44 @@ describe(getSector, () => {
       '87be0e35effffff',
     ]);
   });
+
+  it('includes all 11 grids between 2 LineString vertices that are very far apart', () => {
+    const sectors = getSector(
+      {
+        type: 'LineString',
+        coordinates: [
+          [151, -33.8],
+          [151.27, -33.8],
+        ],
+      },
+      7,
+    );
+    expect(sectors).toStrictEqual([
+      '87be0e228ffffff',
+      '87be0e229ffffff',
+      '87be0e22effffff',
+      '87be0e241ffffff',
+      '87be0e244ffffff',
+      '87be0e245ffffff',
+      '87be0e24cffffff',
+      '87be0e24dffffff',
+      '87be0e270ffffff',
+      '87be0e271ffffff',
+      '87be0e276ffffff',
+    ]);
+  });
+
+  it('handles crashes from h3', () => {
+    const sectors = getSector(
+      {
+        type: 'LineString',
+        coordinates: [
+          [10.5162, 64.7],
+          [10.5562, 64.7],
+        ],
+      },
+      7,
+    );
+    expect(sectors).toStrictEqual(['870800003ffffff', '870800004ffffff']);
+  });
 });
