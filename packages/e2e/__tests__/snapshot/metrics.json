@@ -1,8 +1,7 @@
 {
   "config": null,
   "warnings": [
-    "(!) Planet PBF url is not from https://osm-internal.download.geofabrik.de, so metadata may not be available.",
-    "(!) No OSM credentials, so the planet extract will not include metadata"
+    "(!) Planet PBF url is not from https://osm-internal.download.geofabrik.de, so metadata may not be available."
   ],
   "countsByPhase": {
     "init": {

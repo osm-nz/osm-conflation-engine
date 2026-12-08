@@ -22,6 +22,8 @@ async function getAuthToken(ctx: Ctx, pbfUrl: string) {
     ctx.warnings.push(
       `(!) Planet PBF url is not from ${DOWNLOAD_SERVER}, so metadata may not be available.`,
     );
+    // don't send geofabrik's cookies to a different domain
+    return { url: pbfUrl, cookies: '' };
   }
 
   if (!process.env.OSM_AUTH) {
