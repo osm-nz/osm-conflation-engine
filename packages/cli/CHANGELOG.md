@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.16.0](https://github.com/osm-nz/osm-conflation-engine/compare/cli-v3.15.0...cli-v3.16.0) (2026-12-09)
+
+
+### Features
+
+* **cli:** handle backpressure ([d8cc20d](https://github.com/osm-nz/osm-conflation-engine/commit/d8cc20d856c441816e2a891b3ebebbed51ddad81))
+* merge missing-streets into this repo ([2fe55b7](https://github.com/osm-nz/osm-conflation-engine/commit/2fe55b779cb3a914341fbe19b13c28f0991866d0))
+
+
+### Bug Fixes
+
+* **cli:** arcgis only considering the first 1 million rows ([0de39a6](https://github.com/osm-nz/osm-conflation-engine/commit/0de39a6764ae5ec33a2de316b56fcccbbf552a57))
+* **cli:** don't send geofabrik's cookies to a different domain ([e86a7f3](https://github.com/osm-nz/osm-conflation-engine/commit/e86a7f3a91fb301531bb2c80713dd63cec2dba68))
+* **cli:** perf improvements for getSector ([fb8398a](https://github.com/osm-nz/osm-conflation-engine/commit/fb8398a7b27943ac04d6c506eee7658c80d0aab1))
+
 ## [3.15.0](https://github.com/osm-nz/osm-conflation-engine/compare/cli-v3.14.0...cli-v3.15.0) (2026-11-27)
 
 
