@@ -1,9 +1,9 @@
 import { setTimeout } from 'node:timers/promises';
-import { spawn } from 'node:child_process';
 import { promises as fs } from 'node:fs';
-import { basename, dirname } from 'node:path';
+import { dirname } from 'node:path';
 import { getHttpHeaders } from '../../constants/defaults.js';
 import type { Ctx } from '../../types/index.js';
+import { curl } from '../../common/curl.js';
 
 const DOWNLOAD_SERVER = 'https://osm-internal.download.geofabrik.de';
 const DOWNLOAD_SERVER_NO_METADATA = 'https://download.geofabrik.de';
@@ -125,17 +125,9 @@ export async function downloadFromPlanetPbf(ctx: Ctx, pbfUrl: string) {
   if (/^https?:\/\//.test(url)) {
     // it's an actuall URL, so fetch it
     console.info('downloading from', url, 'to', planetFile);
-    const child = spawn(
-      'curl',
-      ['-L', url, '-H', `Cookie: ${cookies}`, '--output', basename(planetFile)],
-      { cwd: dirname(planetFile) },
-    );
-
-    child.stdout.pipe(process.stdout);
-    child.stderr.pipe(process.stderr);
-
-    await new Promise<void>((resolve, reject) => {
-      child.on('close', (code) => (code ? reject(code) : resolve()));
+    await curl(url, planetFile, {
+      ...getHttpHeaders(ctx.config),
+      ...(cookies && { Cookie: cookies }),
     });
 
     // ensure that the file is written to the disk properly

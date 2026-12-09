@@ -1,9 +1,10 @@
 import { promises as fs } from 'node:fs';
 import { API_BASE_URL, IS_UNIT_TEST } from '../../constants/defaults.js';
 import type { Ctx } from '../../types/index.js';
+import { getProjectId } from '../../common/helpers.js';
 
 export async function fetchIgnoreList(ctx: Ctx) {
-  const refTag = ctx.config.merge.osm_key;
+  const projectId = getProjectId(ctx.config);
 
   const mockFilePath = ctx.config.e2e_tests?.ignore_list_file_path;
   if (IS_UNIT_TEST && !mockFilePath) {
@@ -16,7 +17,7 @@ export async function fetchIgnoreList(ctx: Ctx) {
     IS_UNIT_TEST && mockFilePath
       ? JSON.parse(await fs.readFile(mockFilePath, 'utf8'))
       : await fetch(
-          `${API_BASE_URL}/api/ignore_list/${encodeURIComponent(refTag)}?return_ids_only=true`,
+          `${API_BASE_URL}/api/ignore_list/${encodeURIComponent(projectId)}?return_ids_only=true`,
         ).then((r) => r.json());
 
   await fs.writeFile(

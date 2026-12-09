@@ -15,6 +15,7 @@ import { IS_UNIT_TEST } from '../../constants/defaults.js';
 import { sha256 as hash } from '../../helpers.js';
 import { calcCount } from '../../common/calcCount.js';
 import { bboxToPolygon } from '../../common/bboxToPolygon.js';
+import { calcBBox } from '../../common/calcBBox.js';
 import { generateReports } from './stats/generateReports.js';
 import {
   RECURSIVE_HISTORY_FILE_NAME,
@@ -39,20 +40,40 @@ export async function createIndexAndSaveToDisk(
 
   const reports = generateReports(ctx, matches, output, ignored);
 
-  const meta = Object.entries(output).flatMap(([category, groups]) =>
-    Object.entries(groups).map(([group, items]) => {
-      const title = [category, group].filter(Boolean).join(' - ');
-      return {
-        id: toId(title),
-        category,
-        group,
-        title,
-        bbox: items.bbox,
-        instructions: items.instructions,
-        ...calcCount(items.features),
-      };
-    }),
-  );
+  // in ::noref:: mode, merge everything into a single file since
+  // the FE UI is different (née Missing Streets)
+  const allFeatures = ctx.config.merge.osm_key
+    ? []
+    : Object.values(output).flatMap((groups) =>
+        Object.values(groups).flatMap((layer) => layer.features),
+      );
+
+  const meta = ctx.config.merge.osm_key
+    ? Object.entries(output).flatMap(([category, groups]) =>
+        Object.entries(groups).map(([group, items]) => {
+          const title = [category, group].filter(Boolean).join(' - ');
+          return {
+            id: toId(title),
+            category,
+            group,
+            title,
+            bbox: items.bbox,
+            instructions: items.instructions,
+            ...calcCount(items.features),
+          };
+        }),
+      )
+    : [
+        {
+          id: '_all',
+          category: '',
+          group: '',
+          title: 'All',
+          bbox: calcBBox(allFeatures),
+          instructions: undefined,
+          ...calcCount(allFeatures),
+        },
+      ];
 
   // create index.geo.json
   const newIndexFile: IndexFile = {
@@ -93,16 +114,25 @@ export async function createIndexAndSaveToDisk(
     await fs.writeFile(join(outputFolder, reportName), reports[reportName]!);
   }
 
-  // save each suburb
-  for (const v of meta) {
-    const geojson: OsmPatch = {
-      type: 'FeatureCollection',
-      ...output[v.category]![v.group]!,
-    };
+  if (ctx.config.merge.osm_key) {
+    // if there is a ref tag, then use multiple files
+    // save each suburb
+    for (const v of meta) {
+      const geojson: OsmPatch = {
+        type: 'FeatureCollection',
+        ...output[v.category]![v.group]!,
+      };
 
+      await fs.writeFile(
+        join(outputFolder, subFolderName, `${v.id}.osmPatch.geo.json`),
+        JSON.stringify(geojson, null, IS_UNIT_TEST ? 2 : undefined),
+      );
+    }
+  } else {
+    const all: OsmPatch = { type: 'FeatureCollection', features: allFeatures };
     await fs.writeFile(
-      join(outputFolder, subFolderName, `${v.id}.osmPatch.geo.json`),
-      JSON.stringify(geojson, null, IS_UNIT_TEST ? 2 : undefined),
+      join(outputFolder, subFolderName, '_all.osmPatch.geo.json'),
+      JSON.stringify(all, null, IS_UNIT_TEST ? 2 : undefined),
     );
   }
 }

@@ -19,6 +19,7 @@ export async function generateDataForWebsite(
   osmData: OSMData,
   matches: MatchOutput,
   handlerReturn: OutputLayers,
+  perfectMatches: number,
 ): Promise<ConflateResult> {
   const ignoreList = new Set<string>(
     JSON.parse(await fs.readFile(ctx.tempFileNames.ignore_list, 'utf8')),
@@ -87,9 +88,12 @@ export async function generateDataForWebsite(
     }
   }
   result.countsByPhase.conflated.perfect =
-    osmData.count -
-    result.countsByPhase.conflated.edit -
-    result.countsByPhase.conflated.delete;
+    ctx.config.merge.osm_key === null
+      ? // there are no ref tags in OSM, so count the matches instead
+        perfectMatches
+      : osmData.count -
+        result.countsByPhase.conflated.edit -
+        result.countsByPhase.conflated.delete;
 
   return result;
 }

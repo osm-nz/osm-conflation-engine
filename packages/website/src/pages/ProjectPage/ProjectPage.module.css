@@ -28,8 +28,9 @@
 .split {
   display: flex;
   height: calc(
-    100vh - var(--app-shell-header-offset) - var(--app-shell-footer-offset) -
-      var(--subnav-height) - 2 * var(--app-shell-padding)
+    100vh - var(--app-shell-header-offset) -
+      var(--app-shell-footer-offset, 0rem) - var(--subnav-height) - 2 *
+      var(--app-shell-padding)
   );
 }
 

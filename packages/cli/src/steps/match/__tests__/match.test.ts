@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { devNull } from 'node:os';
 import { describe, expect, it } from 'vitest';
 import type { Point } from 'geojson';
-import { match } from '../index.js';
+import { match } from '../main.js';
 import {
   type Ctx,
   MatchType,

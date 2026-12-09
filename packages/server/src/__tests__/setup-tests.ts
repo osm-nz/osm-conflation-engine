@@ -66,6 +66,9 @@ export const MOCK_METRICS: ConflateResult = {
       description: 'Exampleee',
       wiki_page: 'https://wiki.osm.org/Example',
       license_waiver_url: '',
+      project_id: 'EG:Example',
+      default_imagery: 'Example_Imagery',
+      default_imagery_overlays: ['Example_Overlay'],
     },
     source_data: {
       type: 'file',

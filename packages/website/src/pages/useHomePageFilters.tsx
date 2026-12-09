@@ -10,16 +10,16 @@ import type { HomePageItem } from '../context/DataContext.js';
 import { FilterPill, type SortDirection } from '../components/FilterPill.js';
 
 const PROJECT_TYPES = ($: I$) => ({
-  other: $('HomePage.type.other'),
-  missing_streets: $('HomePage.type.missing_streets'),
+  ref: $('HomePage.type.ref'),
+  noref: $('HomePage.type.noref'),
   gtfs: $('HomePage.type.gtfs'),
 });
 type ProjectType = keyof ReturnType<typeof PROJECT_TYPES>;
 
 function getProjectType(refTag: string): ProjectType {
   if (refTag.startsWith('::gtfs::')) return 'gtfs';
-  if (refTag.startsWith('::missing_streets::')) return 'missing_streets';
-  return 'other';
+  if (refTag.startsWith('::noref::')) return 'noref';
+  return 'ref';
 }
 
 const getCountry = (region: string) => region.split('-', 1)[0]!;

@@ -99,21 +99,30 @@ const PROJECT_TYPES = [
   },
   {
     value: 'roadnames',
-    label: 'Road Names',
+    label: 'Road Names / River Names',
     Icon: IconRoad,
     blurb: (
       <>
-        For historical reasons, conflating road names and geometry is done using
-        a legacy system. The code for all regions are stored in a single
-        repository, see{' '}
+        For linear features with no <code>ref:*=*</code> tag, this tool can
+        still be used, but in a different mode. The configuration is the same,
+        except that you set <code>merge.osm_key</code> to <code>null</code>, and
+        define <code>metadata.project_id</code> instead.
+        <br />
+        <br />
+        For an example project using this system, see{' '}
+        <SourceCodeLink
+          provider="github.com"
+          org="osm-oceania"
+          repo="missing-streets-vic"
+          size="sm"
+        />{' '}
+        or{' '}
         <SourceCodeLink
           provider="github.com"
           org="osm-nz"
-          repo="missing-streets"
+          repo="missing-waterways"
           size="sm"
-        />{' '}
-        for details. Eventually, road geometry conflation will be properly
-        integrated into this tool.
+        />
       </>
     ),
   },

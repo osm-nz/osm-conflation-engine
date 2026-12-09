@@ -10,6 +10,7 @@ import {
 } from '../../api/taginfo.js';
 import { LocaleContext } from '../../context/LocaleContext.js';
 import { OsmTag } from '../../components/OsmTag.js';
+import { getProjectId } from '../../util/conflation.js';
 import { ChartCard } from './ChartCard.js';
 
 type OsmTypePlural = `${OsmFeatureType}s`;
@@ -81,7 +82,7 @@ export const TagHistory: React.FC<{ metrics: ConflateResult }> = ({
   const { $, $$, locale } = use(LocaleContext);
   const [raw, setRaw] = useState<Chronology[]>();
 
-  const refTag = metrics.config.merge.osm_key;
+  const refTag = getProjectId(metrics.config);
 
   useEffect(() => {
     setRaw(undefined);

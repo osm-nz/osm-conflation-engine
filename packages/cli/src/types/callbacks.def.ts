@@ -92,13 +92,18 @@ export interface Callbacks<G extends Geometry, P extends GeoJsonProperties> {
    * within its sector. For example, this could be the most important tags
    * concatenated together, if those tags are usually unique within the
    * local area (the sector).
+   *
+   * You can return multiple keys, for example for both `name` and `old_name`.
+   * Returning an empty array means the feature will never be matched.
    */
-  getLocalKeyForOsm(osmFeature: OsmFeature): string;
+  getLocalKeyForOsm(osmFeature: OsmFeature): string | string[];
   /**
    * see docs for {@link getLocalKeyForOsm}. This is the equivilant callback
    * for the source data, which is called for every feature.
    */
-  getLocalKeyForSource(sourceFeature: SourceDataFeature<G, P>): string;
+  getLocalKeyForSource(
+    sourceFeature: SourceDataFeature<G, P>,
+  ): string | string[];
 
   /**
    * given a ref, this function should return alterantive variants for

@@ -373,6 +373,9 @@ importers:
       tag2link:
         specifier: 'catalog:'
         version: 2026.11.21
+      which-polygon:
+        specifier: ^2.2.1
+        version: 2.2.1
     devDependencies:
       '@osm-conflation-engine/cli':
         specifier: 'workspace:'
@@ -392,6 +395,9 @@ importers:
       '@types/trusted-types':
         specifier: ^2.0.7
         version: 2.0.7
+      '@types/which-polygon':
+        specifier: ^2.2.5
+        version: 2.2.5
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 5.2.0(vite@8.2.2(@types/node@26.0.1)(esbuild@0.28.1)(tsx@4.23.15)(yaml@2.9.0))
@@ -1956,6 +1962,9 @@ packages:
   '@types/pbf2json@7.3.0':
     resolution: {integrity: sha512-4TwVLtcCR2ZFH62toKPKZh4Pb8SfDaQ6iKab0jyUmG1RJTP4zQs8G+4XGoHwfTZlEJhWJZZvtv0VfxKMXVXWdQ==}
 
+  '@types/rbush@3.0.4':
+    resolution: {integrity: sha512-knSt9cCW8jj1ZSFcFeBZaX++OucmfPxxHiRwTahZfJlnQsek7O0bazTJHWD2RVj9LEoejUYF2de3/stf+QXcXw==}
+
   '@types/react-dom@19.2.5':
     resolution: {integrity: sha512-fMPwH9v7r/pp43yUd2/Mbiex5KouJwwR3dzHkhLREUC6764VyDsqxhAxv6OFEYR1RhjOyD1naqba8ECDBe7ZQg==}
     peerDependencies:
@@ -1976,6 +1985,9 @@ packages:
 
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
+
+  '@types/which-polygon@2.2.5':
+    resolution: {integrity: sha512-H+PEvM7O+5F1l570LaA5+sL/kJQ7WeoNsw3VqMSz8u2xaojCKDWA7vn9qUODdjuGHei9Eql570btqAjGjX8HMQ==}
 
   '@typescript-eslint/eslint-plugin@8.62.0':
     resolution: {integrity: sha512-o+mpz7EYiMzXoySXiKmzlabIvTVqUuK5yLrAedRPRDA0IpPFMUV1IXt6OqljIxX/kumN6EjUYp41Hqelh6p/Dw==}
@@ -5949,6 +5961,8 @@ snapshots:
     dependencies:
       '@types/node': 26.0.1
 
+  '@types/rbush@3.0.4': {}
+
   '@types/react-dom@19.2.5(@types/react@19.2.18)':
     dependencies:
       '@types/react': 19.2.18
@@ -5964,6 +5978,11 @@ snapshots:
   '@types/unist@2.0.11': {}
 
   '@types/unist@3.0.3': {}
+
+  '@types/which-polygon@2.2.5':
+    dependencies:
+      '@types/geojson': 7946.0.16
+      '@types/rbush': 3.0.4
 
   '@typescript-eslint/eslint-plugin@8.62.0(@typescript-eslint/parser@8.62.0(eslint@10.6.0)(typescript@6.0.3))(eslint@10.6.0)(typescript@6.0.3)':
     dependencies:

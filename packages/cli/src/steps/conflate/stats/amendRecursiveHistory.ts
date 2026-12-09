@@ -1,3 +1,4 @@
+import { getProjectId } from '../../../common/helpers.js';
 import {
   API_BASE_URL,
   IS_UNIT_TEST,
@@ -15,12 +16,12 @@ export const RECURSIVE_HISTORY_FILE_NAME = 'metrics-history.json';
 const EMPTY_HISTORY = () => ({ lastUpdated: '', rows: [] });
 
 export async function amendRecursiveHistory(ctx: Ctx, metrics: ConflateResult) {
-  const refTag = ctx.config.merge.osm_key;
+  const projectId = getProjectId(ctx.config);
 
   const historyFile: RecursiveHistoryFile = IS_UNIT_TEST
     ? EMPTY_HISTORY()
     : await fetch(
-        `${API_BASE_URL}/api/static/${refTag}/${RECURSIVE_HISTORY_FILE_NAME}`,
+        `${API_BASE_URL}/api/static/${projectId}/${RECURSIVE_HISTORY_FILE_NAME}`,
         { headers: getHttpHeaders(ctx.config) },
       ).then(async (response) => {
         if (!response.ok) {

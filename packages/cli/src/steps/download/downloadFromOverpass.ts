@@ -13,6 +13,12 @@ import {
   saveLoadedOsmFeatures,
 } from './util/loadOsmFeature.js';
 
+const getDefaultQuery = (osmKey: string) => `
+  [out:json][timeout:480];
+  nwr["${osmKey}"];
+  out meta center;
+`;
+
 export async function downloadFromOverpass(
   ctx: Ctx,
   queryFile: string | undefined,
@@ -28,15 +34,17 @@ export async function downloadFromOverpass(
   }
 
   const DEFAULT_SERVER_URL = 'https://overpass-api.de/api/interpreter';
-  const DEFAULT_QUERY = `
-    [out:json][timeout:480];
-    nwr["${ctx.config.merge.osm_key}"];
-    out meta center;
-  `;
-
-  const query = queryFile
-    ? await fs.readFile(queryFile, 'utf8')
-    : DEFAULT_QUERY;
+  const { osm_key: osmKey } = ctx.config.merge;
+  let query: string;
+  if (queryFile) {
+    query = await fs.readFile(queryFile, 'utf8');
+  } else if (osmKey === null) {
+    throw new Error(
+      'You must specify osm_data.source.overpass_query_file if merge.osm_key is null',
+    );
+  } else {
+    query = getDefaultQuery(osmKey);
+  }
 
   console.info('fetching OSM data via overpass…');
   const response = await fetch(

@@ -1,3 +1,5 @@
+import type { Config } from '@osm-conflation-engine/cli';
+
 export interface Operator {
   /** could be others in the future */
   provider: 'github.com';
@@ -29,4 +31,17 @@ export function parseOperator(operator: string): Operator | undefined {
   }
 
   return undefined;
+}
+
+/** copy-pasted from the CLI since we can't share code */
+export function getProjectId(config: Config) {
+  const ref =
+    config.merge.osm_key ||
+    (config.metadata.project_id && `::noref::${config.metadata.project_id}`);
+  if (!ref) {
+    throw new SyntaxError(
+      'A config with no .merge.osm_key must have .metadata.project_id',
+    );
+  }
+  return ref;
 }

@@ -71,15 +71,11 @@ export const Navbar: React.FC = () => {
               <Divider orientation="vertical" />
               <NavItem to={`/project/${refTag}`}>{$('Navbar.import')}</NavItem>
 
-              {(!refTag.startsWith('::') || refTag.startsWith('::gtfs::')) && (
-                <>
-                  <Divider orientation="vertical" />
-                  <NavItem to={`/project/${refTag}/metrics`}>
-                    {$('Navbar.metrics')}
-                  </NavItem>
-                </>
-              )}
-              {!refTag.startsWith('::') && (
+              <Divider orientation="vertical" />
+              <NavItem to={`/project/${refTag}/metrics`}>
+                {$('Navbar.metrics')}
+              </NavItem>
+              {!refTag.startsWith('::gtfs') && (
                 <>
                   <Divider orientation="vertical" />
                   <NavItem to={`/project/${refTag}/warnings`}>

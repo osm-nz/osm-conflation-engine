@@ -11,11 +11,6 @@ import { CONFIG as GTFS_CONFIG } from '@osm-conflation-engine/osm-gtfs-sync/src/
 import { type Project, getAllProjects } from '../api/conflation.js';
 import { FullPageError } from '../components/FullPageError.js';
 import { FullPageLoading } from '../components/FullPageLoading.js';
-import {
-  type MissingStreets,
-  getMissingStreets,
-} from '../api/missing-streets.js';
-import { isTruthy } from '../util/object.js';
 import { LocaleContext } from './LocaleContext.js';
 
 export interface HomePageItem {
@@ -40,7 +35,7 @@ function projectToHomePageItem(p: Project): HomePageItem {
     regionFlag: p.extra.regionFlagImage,
     name: p.metrics.config.metadata.name,
     description: p.metrics.config.metadata.description,
-    osmKey: p.metrics.config.merge.osm_key,
+    osmKey: p.metrics.config.merge.osm_key || undefined,
     refTag: p.refTag,
     timestamp: p.timestamp,
     operator: p.operator,
@@ -60,45 +55,18 @@ DataContext.displayName = 'DataContext';
 export const DataWrapper: React.FC<PropsWithChildren> = ({ children }) => {
   const { $ } = use(LocaleContext);
   const [allProjects, setAllProjects] = useState<Project[]>();
-  const [extraInfo, setExtraInfo] = useState<MissingStreets.StatsFile>();
   const [error, setError] = useState<unknown>();
 
   useEffect(() => {
     getAllProjects().then(setAllProjects).catch(setError);
-    getMissingStreets().then(setExtraInfo).catch(console.error);
   }, []);
 
   const homePageItems = useMemo(() => {
     return [
       ...(allProjects || [])
-        .filter((p) => !p.refTag.startsWith('::noref::')) // temporary skip these until the FE is upgraded
         .filter((p) => p.operator.startsWith('https://')) // only OIDC-verified rows
         .map(projectToHomePageItem),
-      ...(extraInfo?.metadata || [])
-        .map((extra): HomePageItem | undefined => {
-          const lastRow = extraInfo?.rows.at(-1)?.regions[extra.code];
-          if (!lastRow) return undefined; // e.g. if one dataset failed
-          return {
-            region: extra.code.replace('_', '-'),
-            regionFlag: extra.icon,
-            count: lastRow.totalDataset,
-            name: `Missing Streets in ${extra.name}`,
-            description: '',
-            operator: extraInfo.operator,
-            timestamp: extraInfo.lastUpdated,
-            osmKey: undefined,
-            refTag: `::missing_streets::${extra.code}`,
-            wikiPageLink: extra.source,
-            metrics: {
-              delete: 0,
-              edit: 0,
-              perfect: lastRow.totalDataset - lastRow.issues,
-              create: lastRow.issues,
-            },
-            image: extra.image,
-          };
-        })
-        .filter(isTruthy),
+
       ...GTFS_CONFIG.map((config): HomePageItem => {
         const refTag = `::gtfs::${config.code}`;
         const match = allProjects?.find((p) => p.refTag === refTag);
@@ -135,7 +103,7 @@ export const DataWrapper: React.FC<PropsWithChildren> = ({ children }) => {
         };
       }).toSorted((a, b) => b.timestamp.localeCompare(a.timestamp)),
     ];
-  }, [allProjects, extraInfo]);
+  }, [allProjects]);
 
   const ctx = useMemo<IDataContext>(
     () => ({

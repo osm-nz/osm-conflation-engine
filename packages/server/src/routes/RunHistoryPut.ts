@@ -84,14 +84,14 @@ export class RunHistoryPut extends OpenAPIRoute {
 
     const region = data.body.config.metadata.region;
 
-    let image = data.query.skipDerivedData
-      ? undefined
-      : await getImageFromOsmWikibase(data.body.config.merge.osm_key).catch(
-          (ex) => {
+    const osmKey = data.body.config.merge.osm_key;
+    let image =
+      data.query.skipDerivedData || osmKey === null
+        ? undefined
+        : await getImageFromOsmWikibase(osmKey).catch((ex) => {
             console.error(ex);
             return undefined;
-          },
-        );
+          });
 
     image ||= data.body.config.metadata.image_url || undefined;
 

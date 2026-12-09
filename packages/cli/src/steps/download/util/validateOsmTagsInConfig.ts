@@ -9,8 +9,11 @@ export function validateOsmTagsInConfig(ctx: Ctx) {
   const requiredKeys = new Set([
     // sanity check that the internal keys are included.
     checkDateKey,
-    ctx.config.merge.osm_key,
   ]);
+  if (ctx.config.merge.osm_key !== null) {
+    requiredKeys.add(ctx.config.merge.osm_key);
+  }
+
   const missingKeys = requiredKeys.difference(
     new Set(ctx.config.osm_data.tags_to_keep),
   );

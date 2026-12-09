@@ -109,6 +109,23 @@ describe('run_history', () => {
     expect(result).not.toHaveProperty('timestamp', '2021-06-17T00:00:00.000Z'); // should not be the old value
   });
 
+  it('supports ::noref::', async () => {
+    const metrics = structuredClone(MOCK_METRICS);
+    metrics.config.merge.osm_key = null;
+
+    const putResponse = await send(
+      new IncomingRequest(
+        'https://example.com/api/run_history/::noref::XX?skipDerivedData=true',
+        {
+          method: 'PUT',
+          headers: { Authorization: inject('MOCK_OIDC_TOKEN') },
+          body: JSON.stringify(metrics),
+        },
+      ),
+    );
+    expect(putResponse.status).toBe(200);
+  });
+
   it.each([
     {
       refTag: 'my_oidc_key',

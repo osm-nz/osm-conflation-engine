@@ -11,6 +11,7 @@ export async function readData<
   P extends GeoJsonProperties = GeoJsonProperties,
 >(ctx: Ctx) {
   console.info('Reading source data into memory...');
+  const { osm_key: osmKey, dataset_column } = ctx.config.merge;
   let count = 0;
   const sourceData: SourceData<G, P> = {};
   const readline = createInterface({
@@ -19,7 +20,7 @@ export async function readData<
   });
   for await (const line of readline) {
     const feature: Feature<G, P> = JSON.parse(line);
-    const id = feature.properties![ctx.config.merge.dataset_column];
+    const id = feature.properties![dataset_column];
     sourceData[id] = Object.assign(feature, {
       sectors: getSector(feature.geometry, ctx.config.merge.sector_resolution),
       centroid:
@@ -32,10 +33,13 @@ export async function readData<
   console.info(`\tread ${count} rows.`);
 
   console.info('Reading osm data into memory (withRef)...');
-  const withRef: OSMData['withRef'] = await readJsonL(
-    ctx.tempFileNames.osm_processed_with_ref,
-    (row) => row.tags[ctx.config.merge.osm_key]!,
-  );
+  const withRef: OSMData['withRef'] =
+    osmKey === null
+      ? {}
+      : await readJsonL(
+          ctx.tempFileNames.osm_processed_with_ref,
+          (row) => row.tags[osmKey]!,
+        );
   console.info('Reading osm data into memory (noRef)...');
   const noRef: OSMData['noRef'] = await readJsonL(
     ctx.tempFileNames.osm_processed_no_ref,

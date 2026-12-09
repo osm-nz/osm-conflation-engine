@@ -1,6 +1,7 @@
 import { getIDToken } from '@actions/core';
 import { API_BASE_URL, IS_UNIT_TEST } from '../../../constants/defaults.js';
 import type { ConflateResult } from '../../../types/callbacks.def.js';
+import { getProjectId } from '../../../common/helpers.js';
 
 export async function writeToRunHistory(metrics: ConflateResult) {
   if (IS_UNIT_TEST) return;
@@ -12,8 +13,8 @@ export async function writeToRunHistory(metrics: ConflateResult) {
   }
   const token = await getIDToken('osm-conflation-engine');
 
-  const refTag = metrics.config.merge.osm_key;
-  const result = await fetch(`${API_BASE_URL}/api/run_history/${refTag}`, {
+  const projectId = getProjectId(metrics.config);
+  const result = await fetch(`${API_BASE_URL}/api/run_history/${projectId}`, {
     method: 'PUT',
     headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify(metrics),

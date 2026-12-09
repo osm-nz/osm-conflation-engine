@@ -53,9 +53,9 @@ export function loadOsmFeature(ctx: Ctx, out: OSMData, object: OsmFeature) {
     object.flags |= OsmFlags.IsCheckedRecently;
   }
 
-  const primaryKey = <DatasetId | undefined>(
-    object.tags[ctx.config.merge.osm_key]
-  );
+  const { osm_key: osmKey } = ctx.config.merge;
+  const primaryKey =
+    osmKey === null ? undefined : <DatasetId | undefined>object.tags[osmKey];
   if (primaryKey) {
     out.count++;
     // check if there is already an OSM object with the same linz ID

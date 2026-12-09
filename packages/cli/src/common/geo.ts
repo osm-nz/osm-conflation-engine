@@ -1,4 +1,6 @@
+import type { Geometry } from 'geojson';
 import type { BBox, CoordKey } from '../types/internal.def.js';
+import type { Vec2 } from '../types/callbacks.def.js';
 
 /**
  * converts a coordinate into a string key, for more performant
@@ -24,4 +26,36 @@ export function getBboxMaxDimension(bbox: BBox) {
     Math.abs(bbox.maxLat - bbox.minLat),
     Math.abs(bbox.maxLng - bbox.minLng),
   );
+}
+
+/** returns every coordinate in the geometry */
+export function getVertices(geometry: Geometry): Vec2[] {
+  switch (geometry.type) {
+    case 'Point': {
+      return [<Vec2>geometry.coordinates];
+    }
+
+    case 'MultiPoint':
+    case 'LineString': {
+      return <Vec2[]>geometry.coordinates;
+    }
+
+    case 'MultiLineString':
+    case 'Polygon': {
+      return <Vec2[]>geometry.coordinates.flat();
+    }
+
+    case 'MultiPolygon': {
+      // eslint-disable-next-line unicorn/no-magic-array-flat-depth
+      return <Vec2[]>geometry.coordinates.flat(2);
+    }
+
+    case 'GeometryCollection': {
+      return geometry.geometries.flatMap(getVertices);
+    }
+
+    default: {
+      throw new TypeError(geometry satisfies never);
+    }
+  }
 }

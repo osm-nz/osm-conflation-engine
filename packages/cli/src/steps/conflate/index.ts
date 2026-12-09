@@ -78,7 +78,10 @@ export async function conflate(
 ): Promise<ConflateResult> {
   const ignored: IgnoredLog = {};
 
-  const osmDataById: Record<OsmId, OsmFeature> = { ...osmData.noRef };
+  // avoid the clone in ::noref: mode to improve perf, since it doesn't need cloning
+  const osmDataById: Record<OsmId, OsmFeature> =
+    ctx.config.merge.osm_key === null ? osmData.noRef : { ...osmData.noRef };
+
   for (const cat of <const>['withRef', 'semi', 'duplicateRefs']) {
     for (const k in osmData[cat]) {
       const feature = osmData[cat][k as DatasetId]!;
@@ -91,6 +94,9 @@ export async function conflate(
       }
     }
   }
+
+  /** the number of matched source features which don't need any changes */
+  let perfectMatches = 0;
 
   const output: {
     [category: string]: { [sector: string]: OsmPatchFeature[] };
@@ -129,14 +135,20 @@ export async function conflate(
       osm: osmFeature,
       source: sourceFeature,
     });
-    if (!result) continue;
+    if (!result) {
+      perfectMatches++;
+      continue;
+    }
     if (typeof result !== 'object') throw new TypeError(MSG);
 
     const category = result.category || '';
     const sector = result.group || osmFeature.sectors[0]!;
     handleExtra(result.extra, category, sector);
 
-    if (!hasDiff(result.diff)) continue;
+    if (!hasDiff(result.diff)) {
+      perfectMatches++;
+      continue;
+    }
     output[category] ||= {};
     output[category][sector] ||= [];
     output[category][sector].push(
@@ -162,7 +174,10 @@ export async function conflate(
       osm: osmFeatures,
       source: sourceFeature,
     });
-    if (!result) continue;
+    if (!result) {
+      perfectMatches++;
+      continue;
+    }
     if (typeof result !== 'object') throw new TypeError(MSG);
     if (typeof result.diffPerFeature !== 'object') {
       throw new TypeError(MSG);
@@ -175,12 +190,14 @@ export async function conflate(
       result.group || osmFeatures[0]?.sectors[0] || sourceFeature.sectors[0]!,
     );
 
+    let anyDiff = false;
     for (const _osmId in result.diffPerFeature) {
       const osmId = <OsmId>_osmId;
       const osmFeature = osmFeatures.find((f) => f.id === osmId)!;
       const diff = result.diffPerFeature[osmId]!;
       if (typeof diff !== 'object') throw new TypeError(MSG);
       if (!hasDiff(diff)) continue;
+      anyDiff = true;
 
       const group = result.group || osmFeature.sectors[0]!;
       output[category] ||= {};
@@ -189,6 +206,7 @@ export async function conflate(
         createFeature(diff, osmFeature, sourceFeature),
       );
     }
+    if (!anyDiff) perfectMatches++;
   }
 
   // 3.
@@ -308,7 +326,11 @@ export async function conflate(
       : undefined;
 
     const category = result.category || '';
-    const group = result.group || osmFeature?.sectors[0] || 'unknown';
+    const group =
+      result.group ||
+      osmFeature?.sectors[0] ||
+      sourceFeature.sectors[0] ||
+      'unknown';
     handleExtra(result.extra, category, group);
 
     if (!hasDiff(result.diff)) continue;
@@ -387,6 +409,7 @@ export async function conflate(
     osmData,
     matches,
     handlerReturn,
+    perfectMatches,
   );
   await createIndexAndSaveToDisk(ctx, metrics, matches, handlerReturn, ignored);
   await writeToRunHistory(metrics);

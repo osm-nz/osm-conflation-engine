@@ -7,6 +7,7 @@ import type {
 } from '@osm-conflation-engine/cli';
 import { getMetricsHistory } from '../../api/static.js';
 import { LocaleContext } from '../../context/LocaleContext.js';
+import { getProjectId } from '../../util/conflation.js';
 import { ChartCard } from './ChartCard.js';
 import { COLOURS, NODE_LABELS } from './Sankey.js';
 
@@ -24,7 +25,7 @@ export const MetricsHistory: React.FC<{ metrics: ConflateResult }> = ({
   const { $, locale } = use(LocaleContext);
   const [rows, setRows] = useState<RecursiveHistoryRow[]>();
 
-  const refTag = metrics.config.merge.osm_key;
+  const refTag = getProjectId(metrics.config);
   const labels = NODE_LABELS($, refTag);
 
   useEffect(() => {

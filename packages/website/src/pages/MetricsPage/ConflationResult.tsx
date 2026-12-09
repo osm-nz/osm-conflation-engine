@@ -1,6 +1,7 @@
 import { use, useMemo } from 'react';
 import type { ConflateResult } from '@osm-conflation-engine/cli';
 import { LocaleContext } from '../../context/LocaleContext.js';
+import { getProjectId } from '../../util/conflation.js';
 import { PieChart, type PieSlice } from './PieChart.js';
 import { COLOURS, NODE_LABELS } from './Sankey.js';
 
@@ -11,7 +12,7 @@ export const ConflationResult: React.FC<{ metrics: ConflateResult }> = ({
 }) => {
   const { $ } = use(LocaleContext);
   const { conflated } = metrics.countsByPhase;
-  const refTag = metrics.config.merge.osm_key;
+  const refTag = getProjectId(metrics.config);
 
   const data = useMemo(() => {
     const labels = NODE_LABELS($, refTag);

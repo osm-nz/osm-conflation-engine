@@ -20,7 +20,7 @@ import {
   type Step,
 } from './constants/defaults.js';
 import { download } from './steps/download/index.js';
-import { match } from './steps/match/index.js';
+import { match } from './steps/match/main.js';
 import { conflate } from './steps/conflate/index.js';
 import { sha256 } from './helpers.js';
 import { readData } from './steps/match/readData.js';
@@ -90,7 +90,10 @@ export async function run<G extends Geometry, P extends GeoJsonProperties>(
     tempFileNames,
     config,
     callbacks,
-    formatterUrl: getFormatterUrl(config.merge.osm_key),
+    formatterUrl:
+      config.merge.osm_key === null
+        ? undefined
+        : getFormatterUrl(config.merge.osm_key),
     warnings: [],
   };
 

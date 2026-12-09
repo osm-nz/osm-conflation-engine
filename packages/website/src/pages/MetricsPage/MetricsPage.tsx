@@ -34,7 +34,7 @@ export const MetricsPage: React.FC = () => {
   return (
     <Flex wrap="wrap" gap="md" align="stretch">
       <Sankey metrics={metrics} />
-      <TagHistory metrics={metrics} />
+      {metrics.config.merge.osm_key && <TagHistory metrics={metrics} />}
       <MetricsHistory metrics={metrics} />
 
       <ConflationResult metrics={metrics} />

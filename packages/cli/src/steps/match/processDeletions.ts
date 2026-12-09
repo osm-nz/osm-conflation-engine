@@ -35,16 +35,19 @@ export function processDeletions(
   for (const _datasetId in sourceData) {
     const datasetId = <DatasetId>_datasetId;
     const feature = sourceData[datasetId]!;
+    const _localKeys = ctx.callbacks.getLocalKeyForSource(feature);
+    const localKeys = Array.isArray(_localKeys) ? _localKeys : [_localKeys];
     for (const sector of feature.sectors) {
       datasetByLocalKey[sector] ||= {};
-      const localKey = ctx.callbacks.getLocalKeyForSource(feature);
 
-      // if (datasetByLocalKey[sector][localKey]) {
-      //   console.warn(
-      //     `localKey ‘${localKey}’ is not unique within sector ‘${sector}’`,
-      //   );
-      // }
-      datasetByLocalKey[sector][localKey] = datasetId;
+      for (const localKey of localKeys) {
+        // if (datasetByLocalKey[sector][localKey]) {
+        //   console.warn(
+        //     `localKey ‘${localKey}’ is not unique within sector ‘${sector}’`,
+        //   );
+        // }
+        datasetByLocalKey[sector][localKey] = datasetId;
+      }
     }
   }
 
@@ -58,11 +61,14 @@ export function processDeletions(
   for (const datasetIdToDelete of invalidIds) {
     const osmFeature = osmData.withRef[datasetIdToDelete]!;
 
-    const localKey = ctx.callbacks.getLocalKeyForOsm(osmFeature);
+    const _localKeys = ctx.callbacks.getLocalKeyForOsm(osmFeature);
+    const localKeys = Array.isArray(_localKeys) ? _localKeys : [_localKeys];
 
     const newDatasetIds = new Set(
       osmFeature.sectors
-        .map((sector) => datasetByLocalKey[sector]?.[localKey])
+        .flatMap((sector) =>
+          localKeys.map((localKey) => datasetByLocalKey[sector]?.[localKey]),
+        )
         .filter(Boolean),
     );
 

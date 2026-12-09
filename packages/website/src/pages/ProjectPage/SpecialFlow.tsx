@@ -1,13 +1,14 @@
-import { lazy, use } from 'react';
+import { Suspense, lazy, use } from 'react';
 import { AuthGateway } from '../../components/AuthGateway.js';
+import { FullPageLoading } from '../../components/FullPageLoading.js';
 import { PageNotFound } from '../../components/PageNotFound.js';
 import { AuthContext } from '../../context/AuthContext.js';
 import { LocaleContext } from '../../context/LocaleContext.js';
 import fullPageClasses from '../../components/FullPage.module.css';
-import classes from './IframePage.module.css';
 import { ImportStep } from './ImportStep/ImportStep.js';
 
 const LazyGtfsApp = lazy(() => import('@osm-conflation-engine/osm-gtfs-sync'));
+const LazyNoRefPage = lazy(() => import('../NoRefPage/index.js'));
 
 const GtfsPage: React.FC<{ code: string }> = ({ code }) => {
   const { user } = use(AuthContext);
@@ -24,17 +25,14 @@ const GtfsPage: React.FC<{ code: string }> = ({ code }) => {
   );
 };
 
-/** temporary solution until we migrate all the old websites into the new system */
-export const IframePage: React.FC<{ refTag: string }> = ({ refTag }) => {
+export const SpecialFlow: React.FC<{ refTag: string }> = ({ refTag }) => {
   const [, type, id] = refTag!.split('::');
 
-  if (type === 'missing_streets') {
+  if (type === 'noref') {
     return (
-      <iframe
-        src={`https://osm-nz.github.io/missing-streets/?region=${id}`}
-        title={id}
-        className={classes.iframe}
-      />
+      <Suspense fallback={<FullPageLoading />}>
+        <LazyNoRefPage />
+      </Suspense>
     );
   }
 

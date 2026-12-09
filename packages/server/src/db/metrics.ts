@@ -6,6 +6,7 @@ export const ConfigSchema = z.object({
   $schema: z.string(),
 
   metadata: z.object({
+    project_id: z.string().optional(),
     name: z.string(),
     description: z.string(),
     wiki_page: z.string(),
@@ -13,6 +14,8 @@ export const ConfigSchema = z.object({
     license_waiver_url: z.string(),
     taginfo_project_url: z.string().optional(),
     image_url: z.string().optional(),
+    default_imagery: z.string().optional(),
+    default_imagery_overlays: z.array(z.string()).optional(),
   }),
 
   source_data: z.object({
@@ -44,7 +47,7 @@ export const ConfigSchema = z.object({
   /** @deprecated */ o_data: z.any().optional(),
 
   merge: z.object({
-    osm_key: z.string(),
+    osm_key: z.string().nullable(),
     dataset_column: z.string(),
     sector_resolution: z.number().optional(),
     hash: z

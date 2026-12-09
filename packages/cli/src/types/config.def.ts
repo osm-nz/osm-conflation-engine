@@ -8,6 +8,9 @@ export interface Config {
     | 'node_modules/@osm-conflation-engine/cli/config.schema.json';
 
   metadata: {
+    /** only required when `.merge.osm_key` is null. */
+    project_id?: string;
+
     name: string;
     description: string;
     wiki_page: string;
@@ -23,6 +26,17 @@ export interface Config {
      * image from the osmwiki's data item for the `ref:*` tag.
      */
     image_url?: string;
+    /**
+     * optional, the ID of an imagery layer from
+     * https://github.com/osmlab/editor-layer-index
+     * which should be shown by default in the FE.
+     */
+    default_imagery?: string;
+    /**
+     * optional, same as `default_imagery`, but for
+     * partially-transparent overlays
+     */
+    default_imagery_overlays?: string[];
   };
 
   source_data: {
@@ -73,8 +87,13 @@ export interface Config {
   /** @deprecated */ o_data?: unknown;
 
   merge: {
-    /** the key */
-    osm_key: string;
+    /**
+     * the OSM key which is used a foreign key.
+     *
+     * Set to null if matching linear geometry with no `ref:*` tag.
+     * In that case `metadata.project_id` is required.
+     */
+    osm_key: string | null;
     /** the column in the dataset */
     dataset_column: string;
     /** optional, passed to {@link https://h3geo.org h3} @default 3 */

@@ -41,12 +41,17 @@ export async function downloadFromPostpass(
   }
 
   const DEFAULT_SERVER_URL = 'https://postpass.geofabrik.de/api/interpreter';
-  const query = queryFile
-    ? await fs.readFile(queryFile, 'utf8')
-    : DEFAULT_QUERY.replace(
-        '{{ctx.config.merge.osm_key}}',
-        ctx.config.merge.osm_key,
-      );
+  const { osm_key: osmKey } = ctx.config.merge;
+  let query: string;
+  if (queryFile) {
+    query = await fs.readFile(queryFile, 'utf8');
+  } else if (osmKey === null) {
+    throw new Error(
+      'You must specify osm_data.source.postpass_query_file if merge.osm_key is null',
+    );
+  } else {
+    query = DEFAULT_QUERY.replace('{{ctx.config.merge.osm_key}}', osmKey);
+  }
 
   console.info('fetching OSM data via postpass…');
   const response = await fetch(serverUrl || DEFAULT_SERVER_URL, {

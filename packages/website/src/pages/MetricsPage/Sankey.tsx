@@ -13,6 +13,7 @@ import {
 } from '../../context/LocaleContext.js';
 import { MatchType } from '../../shared.def.js';
 import { Strong } from '../../components/Strong.js';
+import { getProjectId } from '../../util/conflation.js';
 import { ChartCard } from './ChartCard.js';
 
 export const NODE_KEYS = [
@@ -256,7 +257,7 @@ export const Sankey: React.FC<{ metrics: ConflateResult }> = ({ metrics }) => {
     };
   }, [counts, inflow]);
 
-  const refTag = metrics.config.merge.osm_key;
+  const refTag = getProjectId(metrics.config);
 
   return (
     <ChartCard

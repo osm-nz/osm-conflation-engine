@@ -1,4 +1,3 @@
-import { promises as fs } from 'node:fs';
 import {
   type Ctx,
   type DatasetId,
@@ -11,16 +10,14 @@ import {
 import { processDeletions } from './processDeletions.js';
 import { findPotentialOsmFeatures } from './findPotentialOsmFeatures.js';
 
-export async function match(
+export function matchByRef(
   ctx: Ctx,
+  osmKey: string,
   sourceData: SourceData,
   osmData: OSMData,
-) {
+  ignoreList: Set<string>,
+): MatchOutput {
   const count = Object.keys(sourceData).length;
-
-  const ignoreList = new Set<string>(
-    JSON.parse(await fs.readFile(ctx.tempFileNames.ignore_list, 'utf8')),
-  );
 
   console.info('processing deleted data...');
   console.time('matchDeletions');
@@ -68,9 +65,7 @@ export async function match(
   const semiByFullRef: Record<DatasetId, OsmFeature> = {};
   for (const key in osmData.semi) {
     const osmFeature = osmData.semi[<DatasetId>key]!;
-    const fullRef = <DatasetId | undefined>(
-      osmFeature.tags[ctx.config.merge.osm_key]
-    );
+    const fullRef = <DatasetId | undefined>osmFeature.tags[osmKey];
     if (fullRef) semiByFullRef[fullRef] = osmFeature;
   }
 
@@ -171,10 +166,5 @@ export async function match(
 
   console.timeEnd('matchLoop');
 
-  await fs.writeFile(
-    ctx.tempFileNames.matches,
-    JSON.stringify(output, null, undefined),
-  );
-
-  return { output };
+  return output;
 }
