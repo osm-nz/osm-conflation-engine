@@ -108,7 +108,10 @@ const QuickFixForm: React.FC<Props> = ({ project, issue, onClose }) => {
           comment: `Fix name (${chosenName} → ${newName})`,
           created_by: `osm-conflation-engine ${pkg.version}`,
           source: project.metrics.config.metadata.wiki_page,
-          host: window.location.origin + window.location.pathname,
+          host:
+            window.location.origin +
+            window.location.pathname +
+            window.location.hash,
         },
         { create: [], modify, delete: [] },
       );
