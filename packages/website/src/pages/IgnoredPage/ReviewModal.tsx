@@ -1,7 +1,6 @@
 import { use, useState } from 'react';
 import {
   Alert,
-  Avatar,
   Button,
   Group,
   type MantineColor,
@@ -14,9 +13,8 @@ import {
 import { IconAlertTriangle } from '@tabler/icons-react';
 import { useParams } from 'react-router';
 import { markIgnoreListAsReviewed } from '../../api/conflation.js';
-import { AuthContext } from '../../context/AuthContext.js';
 import { LocaleContext } from '../../context/LocaleContext.js';
-import { OsmUsername } from '../../components/OsmUsername.js';
+import { GdprDisclaimer } from '../../components/GdprDisclaimer.js';
 import { ReviewDecision } from './columns.js';
 
 interface Decision {
@@ -34,7 +32,6 @@ export const ReviewModal: React.FC<{
   onSave(): void;
 }> = ({ rowIds, opened, onClose, onSave: onSaved }) => {
   const refTag = useParams<'refTag'>().refTag!;
-  const { user } = use(AuthContext);
   const { $, $$ } = use(LocaleContext);
 
   const [decision, setDecision] = useState<ReviewDecision | null>(null);
@@ -151,25 +148,7 @@ export const ReviewModal: React.FC<{
           minRows={3}
         />
 
-        {!!user && (
-          <Text component="div" size="xs" c="dimmed">
-            {$$('ReviewModal.username_notice', undefined, {
-              user: () => (
-                <OsmUsername user={user.display_name} fw={700} inherit />
-              ),
-              avatar: () => (
-                <Avatar
-                  src={user.img?.href}
-                  name={user.display_name}
-                  size={18}
-                  radius="xl"
-                  display="inline-flex"
-                  style={{ verticalAlign: 'text-bottom' }}
-                />
-              ),
-            })}
-          </Text>
-        )}
+        <GdprDisclaimer />
 
         {!!error && (
           <Alert

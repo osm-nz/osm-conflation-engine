@@ -4,7 +4,7 @@ import { Group, Select } from '@mantine/core';
 import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification } from 'maplibre-gl';
 import type { OsmPatch, OsmPatchFeature } from 'osm-api';
-import type { Project } from '../../api/conflation.js';
+import type { IgnoredRow, Project } from '../../api/conflation.js';
 import { calcBBox } from '../../util/geo.js';
 import { IS_SELECTED, createMap } from '../ProjectPage/map-utils.js';
 import { IssuePopup } from './IssuePopup.js';
@@ -20,9 +20,35 @@ const ISSUES_CLICK_TARGET = 'issues-click-target';
 const ALL_LAYERS = [ISSUES_LINE, ISSUES_POINT, ISSUES_CLICK_TARGET];
 const CLICKABLE_LAYERS = [ISSUES_CLICK_TARGET, ISSUES_POINT];
 
-/** orange for typos, red for missing */
-const COLOUR: ExpressionSpecification = [
+const LAYER_FILTERS: Record<string, ExpressionSpecification> = {
+  [ISSUES_LINE]: [
+    'in',
+    ['geometry-type'],
+    ['literal', ['LineString', 'MultiLineString']],
+  ],
+  [ISSUES_POINT]: [
+    'in',
+    ['geometry-type'],
+    ['literal', ['Point', 'MultiPoint']],
+  ],
+  [ISSUES_CLICK_TARGET]: [
+    'in',
+    ['geometry-type'],
+    ['literal', ['LineString', 'MultiLineString']],
+  ],
+};
+
+const isIgnored = (ignoredIds: string[]): ExpressionSpecification => [
+  'in',
+  ['coalesce', ['get', '__datasetId'], ''],
+  ['literal', ignoredIds],
+];
+
+/** orange for typos, red for missing, and grey for typos */
+const getColour = (ignoredIds: string[]): ExpressionSpecification => [
   'case',
+  isIgnored(ignoredIds),
+  '#999',
   ['==', ['get', '__action'], 'edit'],
   '#f90',
   '#e00',
@@ -66,9 +92,12 @@ function saveExtent(refTag: string, map: maplibregl.Map) {
 export const NoRefMap: React.FC<{
   project: Project;
   osmPatch: OsmPatch;
+  ignored: Record<string, IgnoredRow>;
+  showIgnored: boolean;
+  onIgnore(): void;
   /** extra buttons to show next to the imagery picker */
   children?: React.ReactNode;
-}> = ({ project, osmPatch, children }) => {
+}> = ({ project, osmPatch, ignored, showIgnored, onIgnore, children }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<maplibregl.Map>();
   const [popupPortal] = useState(() => document.createElement('div'));
@@ -108,7 +137,7 @@ export const NoRefMap: React.FC<{
         ],
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
-          'line-color': COLOUR,
+          'line-color': getColour([]),
           'line-width': 5,
           'line-opacity': OPACITY,
         },
@@ -119,7 +148,7 @@ export const NoRefMap: React.FC<{
         source: SOURCE,
         filter: ['in', ['geometry-type'], ['literal', ['Point', 'MultiPoint']]],
         paint: {
-          'circle-color': COLOUR,
+          'circle-color': getColour([]),
           'circle-opacity': OPACITY,
           'circle-radius': 6,
           'circle-stroke-color': '#fff',
@@ -205,6 +234,22 @@ export const NoRefMap: React.FC<{
     }
   }, [map, hidden]);
 
+  // hide ignored features, or show them in grey
+  useEffect(() => {
+    if (!map) return;
+    const ignoredIds = Object.keys(ignored);
+    for (const layer of ALL_LAYERS) {
+      map.setFilter(
+        layer,
+        showIgnored
+          ? LAYER_FILTERS[layer]
+          : ['all', LAYER_FILTERS[layer]!, ['!', isIgnored(ignoredIds)]],
+      );
+    }
+    map.setPaintProperty(ISSUES_LINE, 'line-color', getColour(ignoredIds));
+    map.setPaintProperty(ISSUES_POINT, 'circle-color', getColour(ignoredIds));
+  }, [map, ignored, showIgnored]);
+
   useKeyboardShortcut('h', () => setHidden((current) => !current));
 
   return (
@@ -230,6 +275,8 @@ export const NoRefMap: React.FC<{
             project={project}
             issue={selected.issue}
             lngLat={selected.lngLat}
+            ignoredRow={ignored[selected.issue.properties.__datasetId!]}
+            onIgnore={onIgnore}
           />,
           popupPortal,
         )}

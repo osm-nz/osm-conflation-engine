@@ -1,6 +1,7 @@
 import type {
   GetChanfanaRequest,
   GetChanfanaResponse,
+  IgnoreListAdd,
   IgnoreListGet,
   IgnoreListMarkAsReviewed,
   LockCreate,
@@ -55,6 +56,20 @@ export async function getIgnoreList(refTag: string) {
 
   // impossible, just to keep TS happy
   return resp.filter((r) => typeof r !== 'string');
+}
+
+export function addToIgnoreList(
+  refTag: string,
+  body: GetChanfanaRequest<IgnoreListAdd>,
+) {
+  return wrappedFetch<GetChanfanaResponse<IgnoreListAdd>>(
+    `/api/ignore_list/${refTag}`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    },
+  );
 }
 
 export function markIgnoreListAsReviewed(

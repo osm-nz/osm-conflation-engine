@@ -1,10 +1,24 @@
 import { use, useState } from 'react';
-import { ActionIcon, Alert, Group, Stack, Text, Tooltip } from '@mantine/core';
-import { IconAlertTriangle, IconCopy, IconPencil } from '@tabler/icons-react';
+import {
+  ActionIcon,
+  Alert,
+  Anchor,
+  Group,
+  Stack,
+  Text,
+  Tooltip,
+} from '@mantine/core';
+import {
+  IconAlertTriangle,
+  IconCopy,
+  IconEye,
+  IconEyeOff,
+  IconPencil,
+} from '@tabler/icons-react';
 import type { LngLat } from 'maplibre-gl';
 import type { OsmFeatureTypeShort } from '@osm-conflation-engine/cli';
 import type { OsmPatchFeature } from 'osm-api';
-import type { Project } from '../../api/conflation.js';
+import type { IgnoredRow, Project } from '../../api/conflation.js';
 import { LocaleContext } from '../../context/LocaleContext.js';
 import { calcBBox } from '../../util/geo.js';
 import iDLogo from '../../assets/iD.svg';
@@ -13,6 +27,7 @@ import OsmLogo from '../../assets/OSM.svg';
 import { iD_URL } from '../ProjectPage/ImportStep/loadViaPostMessage.js';
 import { EXPAND_FEATURE_TYPE } from '../../util/osm.js';
 import { QuickFixModal } from './QuickFixModal.js';
+import { IgnoreModal } from './IgnoreModal.js';
 
 const ICON_SIZE = 18;
 
@@ -21,13 +36,24 @@ interface Props {
   issue: OsmPatchFeature;
   /** where the user clicked */
   lngLat: LngLat;
+  ignoredRow: IgnoredRow | undefined;
+  onIgnore(): void;
 }
 
-export const IssuePopup: React.FC<Props> = ({ project, issue, lngLat }) => {
+export const IssuePopup: React.FC<Props> = ({
+  project,
+  issue,
+  lngLat,
+  ignoredRow,
+  onIgnore,
+}) => {
   const { $, $$ } = use(LocaleContext);
   const [quickFixOpen, setQuickFixOpen] = useState(false);
+  const [isIgnoreModalOpen, setIsIgnoreModalOpen] = useState(false);
 
   const name = issue.properties.name || '';
+  const datasetId = issue.properties.__datasetId;
+
   const nearMatchName =
     issue.properties.__action === 'edit' && issue.properties.__oldTags?.name;
 
@@ -114,6 +140,29 @@ export const IssuePopup: React.FC<Props> = ({ project, issue, lngLat }) => {
         </Alert>
       )}
 
+      {ignoredRow && (
+        <Alert color="gray" p="xs" icon={<IconEyeOff size={ICON_SIZE} />}>
+          {$$(
+            'NoRefPage.ignored_by',
+            {
+              note: ignoredRow.note,
+            },
+            {
+              user: () => (
+                <Anchor
+                  href={`https://osm.org/user/${ignoredRow.username}`}
+                  target="_blank"
+                  rel="noopener"
+                  inherit
+                >
+                  {ignoredRow.username}
+                </Anchor>
+              ),
+            },
+          )}
+        </Alert>
+      )}
+
       <Group gap={4}>
         <Tooltip label={$('NoRefPage.copy')}>
           <ActionIcon
@@ -145,6 +194,21 @@ export const IssuePopup: React.FC<Props> = ({ project, issue, lngLat }) => {
             <img src={OsmLogo} alt="" width={ICON_SIZE} height={ICON_SIZE} />
           </ActionIcon>
         </Tooltip>
+        <Tooltip
+          label={$(ignoredRow ? 'NoRefPage.unignore' : 'NoRefPage.ignore')}
+        >
+          <ActionIcon
+            variant="default"
+            onClick={() => setIsIgnoreModalOpen(true)}
+            disabled={!datasetId}
+          >
+            {ignoredRow ? (
+              <IconEye size={ICON_SIZE} />
+            ) : (
+              <IconEyeOff size={ICON_SIZE} />
+            )}
+          </ActionIcon>
+        </Tooltip>
       </Group>
 
       {quickFixOpen && (
@@ -152,6 +216,16 @@ export const IssuePopup: React.FC<Props> = ({ project, issue, lngLat }) => {
           project={project}
           issue={issue}
           onClose={() => setQuickFixOpen(false)}
+        />
+      )}
+      {isIgnoreModalOpen && datasetId && (
+        <IgnoreModal
+          project={project}
+          issue={issue}
+          datasetId={datasetId}
+          ignoredRow={ignoredRow}
+          onIgnore={onIgnore}
+          onClose={() => setIsIgnoreModalOpen(false)}
         />
       )}
     </Stack>
