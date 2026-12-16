@@ -1,13 +1,5 @@
 import { use, useState } from 'react';
-import {
-  ActionIcon,
-  Alert,
-  Anchor,
-  Group,
-  Stack,
-  Text,
-  Tooltip,
-} from '@mantine/core';
+import { ActionIcon, Alert, Group, Stack, Text, Tooltip } from '@mantine/core';
 import {
   IconAlertTriangle,
   IconCopy,
@@ -26,6 +18,7 @@ import JosmLogo from '../../assets/JOSM.png';
 import OsmLogo from '../../assets/OSM.svg';
 import { iD_URL } from '../ProjectPage/ImportStep/loadViaPostMessage.js';
 import { EXPAND_FEATURE_TYPE } from '../../util/osm.js';
+import { OsmUsername } from '../../components/OsmUsername.js';
 import { QuickFixModal } from './QuickFixModal.js';
 import { IgnoreModal } from './IgnoreModal.js';
 
@@ -148,16 +141,7 @@ export const IssuePopup: React.FC<Props> = ({
               note: ignoredRow.note,
             },
             {
-              user: () => (
-                <Anchor
-                  href={`https://osm.org/user/${ignoredRow.username}`}
-                  target="_blank"
-                  rel="noopener"
-                  inherit
-                >
-                  {ignoredRow.username}
-                </Anchor>
-              ),
+              user: () => <OsmUsername user={ignoredRow.username} />,
             },
           )}
         </Alert>

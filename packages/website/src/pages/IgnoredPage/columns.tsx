@@ -6,6 +6,7 @@ import type { I$ } from '../../context/LocaleContext.js';
 import { OidcBadge } from '../../components/OidcBadge.js';
 import { OsmTag } from '../../components/OsmTag.js';
 import { OsmUsername } from '../../components/OsmUsername.js';
+import { SelfBadge } from '../../components/SelfBadge.js';
 import { ReviewBadge } from './ReviewBadge.js';
 
 export enum ReviewDecision {
@@ -54,11 +55,19 @@ export const getColumns = (
       render: (row) => (
         <Group gap={4} wrap="nowrap">
           <OsmUsername user={row.username} size="sm" />
-          <OidcBadge
-            operator={row.operator}
-            timestamp={row.timestamp}
-            size={12}
-          />
+          {row.operator === 'self' ? (
+            <SelfBadge
+              username={row.username}
+              timestamp={row.timestamp}
+              size={12}
+            />
+          ) : (
+            <OidcBadge
+              operator={row.operator}
+              timestamp={row.timestamp}
+              size={12}
+            />
+          )}
         </Group>
       ),
       getSortValue: (row) => row.username,

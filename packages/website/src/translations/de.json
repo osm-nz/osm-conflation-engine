@@ -189,6 +189,7 @@
   "SelectDatasetsStep.locked_advice": "Du solltest diesen Datensatz vorerst überspringen. Diese Sperre wird beim nächsten geplanten Abgleich aufgehoben, wenn alle Datensätze neu erzeugt werden.",
   "SelectDatasetsStep.locked_explanation": ".input {$isAnonymous :string}\n.match $isAnonymous\ntrue {{Ein anderer OSM-Nutzer hat diesen Datensatz {#when/} heruntergeladen und ihn möglicherweise bereits (ganz oder teilweise) zu OSM hochgeladen.}}\n*    {{OSM-Nutzer {#user/} hat diesen Datensatz {#when/} heruntergeladen und ihn möglicherweise bereits (ganz oder teilweise) zu OSM hochgeladen.}}",
   "SelectFeaturesStep.count": ".input {$count :integer}\n.match $count\n0   {{Keine Objekte ausgewählt}}\none {{{$count} Objekt ausgewählt}}\n*   {{{$count} Objekte ausgewählt}}",
+  "SelfBadge.explanation": "Dieser Eintrag wurde {#when/} von OSM-Nutzer „{#user/}“ erstellt. Die Identität wurde durch eine Anmeldung mit dem OSM-Konto auf dieser Website nachgewiesen.",
   "Steps.back": "Zurück",
   "Steps.import.subtitle": "Änderungen zu OSM hochladen",
   "Steps.import.title": "Import",
