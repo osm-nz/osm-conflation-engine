@@ -1,7 +1,7 @@
 import { OpenAPIRoute } from 'chanfana';
 import { z } from 'zod';
 import { drizzle } from 'drizzle-orm/d1';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull, ne, or } from 'drizzle-orm';
 import type { AppContext } from '../types.def.js';
 import { IgnoreListModel, IgnoreListSchema } from '../db/index.js';
 
@@ -43,7 +43,15 @@ export class IgnoreListGet extends OpenAPIRoute {
       const result = await db
         .select({ rowId: IgnoreListModel.rowId })
         .from(IgnoreListModel)
-        .where(eq(IgnoreListModel.refTag, data.params.refTag));
+        .where(
+          and(
+            eq(IgnoreListModel.refTag, data.params.refTag),
+            or(
+              isNull(IgnoreListModel.review_decision),
+              ne(IgnoreListModel.review_decision, 0),
+            ),
+          ),
+        );
 
       return {
         success: true,

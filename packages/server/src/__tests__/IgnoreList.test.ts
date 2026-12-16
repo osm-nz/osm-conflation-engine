@@ -183,4 +183,53 @@ describe('ignore_list', () => {
       ).then((r) => r.json()),
     ).toStrictEqual({ success: true, result: [newRow] });
   });
+
+  it('excludes rejected rows', async () => {
+    // ignore row3 and row4
+    for (const rowId of ['row3', 'row4']) {
+      await send(
+        new IncomingRequest('https://example.com/api/ignore_list/my_key3', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer bob' },
+          body: JSON.stringify({
+            rowId,
+            note: 'test',
+            label: 'Townsville',
+            local_key: '789 Main Road',
+          }),
+        }),
+      );
+    }
+
+    // reject row3
+    await send(
+      new IncomingRequest('https://example.com/api/ignore_list/my_key3', {
+        method: 'PUT',
+        headers: { Authorization: 'Bearer bob' },
+        body: JSON.stringify({
+          rowIds: ['row3'],
+          review_comment: 'this is wrong',
+          review_decision: false,
+        }),
+      }),
+    );
+
+    // row3 is NOT included
+    expect(
+      await send(
+        new IncomingRequest(
+          'https://example.com/api/ignore_list/my_key3?return_ids_only=true',
+        ),
+      ).then((r) => r.json()),
+    ).toStrictEqual({ success: true, result: ['row4'] });
+
+    // row3 IS included
+    const full = await send(
+      new IncomingRequest('https://example.com/api/ignore_list/my_key3'),
+    ).then((r) => r.json<{ result: { rowId: string }[] }>());
+    expect(full.result.map((r) => r.rowId).toSorted()).toStrictEqual([
+      'row3',
+      'row4',
+    ]);
+  });
 });
