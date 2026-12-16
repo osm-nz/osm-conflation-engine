@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.17.0](https://github.com/osm-nz/osm-conflation-engine/compare/cli-v3.16.0...cli-v3.17.0) (2026-12-16)
+
+
+### Features
+
+* **cli:** support ignoring features in missing-streets mode ([d8afbc4](https://github.com/osm-nz/osm-conflation-engine/commit/d8afbc4880bd155381f4fa24e352bdab42f07fea))
+
 ## [3.16.0](https://github.com/osm-nz/osm-conflation-engine/compare/cli-v3.15.0...cli-v3.16.0) (2026-12-09)
 
 
