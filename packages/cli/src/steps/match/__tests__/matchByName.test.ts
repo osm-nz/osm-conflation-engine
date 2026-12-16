@@ -114,12 +114,7 @@ describe(matchByName, () => {
       createOsmFeature('n1', { name: 'Missing Road' }, [176.0005, -36]), // nodes are skipped
     ]);
 
-    const output = matchByName(
-      ctx as Ctx,
-      sourceData,
-      osmData,
-      new Set(['r11']),
-    );
+    const output = matchByName(ctx as Ctx, sourceData, osmData);
 
     expect(output).toStrictEqual({
       [MatchType.OneToOne]: [
@@ -127,6 +122,7 @@ describe(matchByName, () => {
         { source: 'r2', osm: 'w2' },
         { source: 'r4', osm: 'w5' },
         { source: 'r5', osm: 'w6' },
+        { source: 'r11', osm: 'w10' },
       ],
       [MatchType.OneToMany]: [{ source: 'r3', osm: ['w3', 'w4'] }],
       [MatchType.ManyToOne]: {},
@@ -151,7 +147,7 @@ describe(matchByName, () => {
     ]);
 
     expect(
-      matchByName(ctx as Ctx, sourceData, osmData, new Set())[MatchType.Guess],
+      matchByName(ctx as Ctx, sourceData, osmData)[MatchType.Guess],
     ).toStrictEqual([{ source: 'r1', osmCandidates: ['w2', 'w1'] }]);
   });
 });

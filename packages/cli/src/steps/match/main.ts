@@ -5,6 +5,7 @@ import type {
   OSMData,
   SourceData,
 } from '../../types/index.js';
+import { readIgnoreList } from '../download/fetchIgnoreList.js';
 import { matchByRef } from './matchByRef.js';
 import { matchByName } from './matchByName.js';
 
@@ -13,15 +14,11 @@ export async function match(
   sourceData: SourceData,
   osmData: OSMData,
 ) {
-  const ignoreList = new Set<string>(
-    JSON.parse(await fs.readFile(ctx.tempFileNames.ignore_list, 'utf8')),
-  );
-
   const { osm_key: osmKey } = ctx.config.merge;
   const output: MatchOutput =
     osmKey === null
-      ? matchByName(ctx, sourceData, osmData, ignoreList)
-      : matchByRef(ctx, osmKey, sourceData, osmData, ignoreList);
+      ? matchByName(ctx, sourceData, osmData)
+      : matchByRef(ctx, osmKey, sourceData, osmData, await readIgnoreList(ctx));
 
   await fs.writeFile(ctx.tempFileNames.matches, JSON.stringify(output));
 

@@ -3,6 +3,12 @@ import { API_BASE_URL, IS_UNIT_TEST } from '../../constants/defaults.js';
 import type { Ctx } from '../../types/index.js';
 import { getProjectId } from '../../common/helpers.js';
 
+export async function readIgnoreList(ctx: Ctx) {
+  return new Set<string>(
+    JSON.parse(await fs.readFile(ctx.tempFileNames.ignore_list, 'utf8')),
+  );
+}
+
 export async function fetchIgnoreList(ctx: Ctx) {
   const projectId = getProjectId(ctx.config);
 

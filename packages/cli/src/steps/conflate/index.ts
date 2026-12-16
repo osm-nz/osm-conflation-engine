@@ -30,6 +30,7 @@ import { generateDataForWebsite } from './stats/generateDataForWebsite.js';
 import { writeToRunHistory } from './stats/writeToRunHistory.js';
 import { checkTaginfoFile } from './stats/checkTaginfoFile.js';
 
+export const DATASET_ID_KEY = '__datasetId';
 const MSG = 'invalid value returned by your callback function';
 
 function isTagDiffEmpty(diff: TagDiff) {
@@ -51,10 +52,13 @@ function createFeature(
   diff: ConflationDiff,
   osm?: OsmFeature,
   source?: SourceDataFeature,
+  /** only used in ::noref:: mode */
+  datasetId?: DatasetId,
 ): OsmPatchFeature {
   if (!osm && !source) throw new Error('requires either osm or source');
 
   if (osm) diff.tags.__action ||= 'edit';
+  if (datasetId) Object.assign(diff.tags, { [DATASET_ID_KEY]: datasetId });
 
   const [lng, lat] = (osm?.centroid || source?.centroid)!;
   return {
@@ -152,7 +156,12 @@ export async function conflate(
     output[category] ||= {};
     output[category][sector] ||= [];
     output[category][sector].push(
-      createFeature(result.diff, osmFeature, sourceFeature),
+      createFeature(
+        result.diff,
+        osmFeature,
+        sourceFeature,
+        ctx.config.merge.osm_key ? undefined : source,
+      ),
     );
   }
 
@@ -337,7 +346,12 @@ export async function conflate(
     output[category] ||= {};
     output[category][group] ||= [];
     output[category][group].push(
-      createFeature(result.diff, osmFeature, sourceFeature),
+      createFeature(
+        result.diff,
+        osmFeature,
+        sourceFeature,
+        ctx.config.merge.osm_key ? undefined : pair.source,
+      ),
     );
   }
 

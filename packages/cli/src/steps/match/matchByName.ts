@@ -110,7 +110,6 @@ export function matchByName(
   ctx: Ctx,
   sourceData: SourceData,
   osmData: OSMData,
-  ignoreList: Set<string>,
 ): MatchOutput {
   const count = Object.keys(sourceData).length;
 
@@ -138,9 +137,6 @@ export function matchByName(
 
   for (const _datasetId in sourceData) {
     const datasetId = <DatasetId>_datasetId;
-
-    // someone has explicitly ignored this row, so act as if it doesn't exist.
-    if (ignoreList.has(datasetId)) continue;
 
     const sourceFeature = sourceData[datasetId]!;
     const _keys = ctx.callbacks.getLocalKeyForSource(sourceFeature);

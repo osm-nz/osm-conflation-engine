@@ -1,4 +1,3 @@
-import { promises as fs } from 'node:fs';
 import {
   type ConflateResult,
   type OsmFeature,
@@ -12,6 +11,8 @@ import {
   type OutputLayers,
   type SourceData,
 } from '../../../types/internal.def.js';
+import { readIgnoreList } from '../../download/fetchIgnoreList.js';
+import { DATASET_ID_KEY } from '../index.js';
 
 export async function generateDataForWebsite(
   ctx: Ctx,
@@ -21,9 +22,7 @@ export async function generateDataForWebsite(
   handlerReturn: OutputLayers,
   perfectMatches: number,
 ): Promise<ConflateResult> {
-  const ignoreList = new Set<string>(
-    JSON.parse(await fs.readFile(ctx.tempFileNames.ignore_list, 'utf8')),
-  );
+  const ignoreList = await readIgnoreList(ctx);
 
   // init phase
   let lastEditedByImporter = 0;
@@ -78,6 +77,9 @@ export async function generateDataForWebsite(
     Object.values(v),
   )) {
     for (const f of sectors.features) {
+      // avoid double-counting in ::noref:: mode
+      if (ignoreList.has(f.properties[DATASET_ID_KEY]!)) continue;
+
       if (f.properties.__action === 'edit') {
         result.countsByPhase.conflated.edit++;
       } else if (f.properties.__action === 'delete') {

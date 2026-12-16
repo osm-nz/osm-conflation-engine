@@ -16,11 +16,13 @@ import { sha256 as hash } from '../../helpers.js';
 import { calcCount } from '../../common/calcCount.js';
 import { bboxToPolygon } from '../../common/bboxToPolygon.js';
 import { calcBBox } from '../../common/calcBBox.js';
+import { readIgnoreList } from '../download/fetchIgnoreList.js';
 import { generateReports } from './stats/generateReports.js';
 import {
   RECURSIVE_HISTORY_FILE_NAME,
   amendRecursiveHistory,
 } from './stats/amendRecursiveHistory.js';
+import { DATASET_ID_KEY } from './index.js';
 
 function toId(suburb: string) {
   // macrons are url safe
@@ -48,6 +50,11 @@ export async function createIndexAndSaveToDisk(
         Object.values(groups).flatMap((layer) => layer.features),
       );
 
+  // we need to manually add the ignored features to the count in ::noref:: mode
+  const ignoreList = ctx.config.merge.osm_key
+    ? undefined
+    : await readIgnoreList(ctx);
+
   const meta = ctx.config.merge.osm_key
     ? Object.entries(output).flatMap(([category, groups]) =>
         Object.entries(groups).map(([group, items]) => {
@@ -71,7 +78,13 @@ export async function createIndexAndSaveToDisk(
           title: 'All',
           bbox: calcBBox(allFeatures),
           instructions: undefined,
-          ...calcCount(allFeatures),
+          ...calcCount(
+            allFeatures.filter(
+              (f) =>
+                !f.properties[DATASET_ID_KEY] ||
+                !ignoreList?.has(f.properties[DATASET_ID_KEY]),
+            ),
+          ),
         },
       ];
 
