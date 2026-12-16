@@ -82,6 +82,7 @@ export interface ILocaleContext {
   $$: I$$;
   locale: Locale;
   setLocale(locale: Locale): void;
+  originalLocale: string;
 }
 export const LocaleContext = createContext<ILocaleContext>(undefined!);
 LocaleContext.displayName = 'LocaleContext';
@@ -141,9 +142,15 @@ export const LocaleWrapper: React.FC<PropsWithChildren> = ({ children }) => {
     [getMessage],
   );
 
+  // e.g. if we're loading "en".json, find their original request (maybe "en-SG-u-nu-hanidec")
+  const originalLocale = useMemo(
+    () => navigator.languages.find((l) => l.startsWith(locale)) || locale,
+    [locale],
+  );
+
   const ctx = useMemo<ILocaleContext>(
-    () => ({ locale, setLocale, $, $$ }),
-    [locale, $, $$],
+    () => ({ locale, setLocale, originalLocale, $, $$ }),
+    [locale, originalLocale, $, $$],
   );
 
   if (error) {
@@ -158,7 +165,7 @@ export const LocaleWrapper: React.FC<PropsWithChildren> = ({ children }) => {
 
   return (
     <LocaleContext value={ctx}>
-      <TimeAgoProvider locale={locale}>{children}</TimeAgoProvider>
+      <TimeAgoProvider locale={originalLocale}>{children}</TimeAgoProvider>
     </LocaleContext>
   );
 };

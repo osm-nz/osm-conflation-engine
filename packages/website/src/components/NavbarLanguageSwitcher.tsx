@@ -4,7 +4,7 @@ import { IconLanguage } from '@tabler/icons-react';
 import { LocaleContext } from '../context/LocaleContext.js';
 import { type Locale, TRANSLATIONS } from '../translations/index.js';
 
-function getLanguageLabel(locale: Locale, displayLocale: Locale) {
+function getLanguageLabel(locale: string, displayLocale: Locale) {
   const endonym = new Intl.DisplayNames(locale, { type: 'language' }).of(
     locale,
   );
@@ -16,14 +16,17 @@ function getLanguageLabel(locale: Locale, displayLocale: Locale) {
 }
 
 export const NavbarLanguageSwitcher: React.FC = () => {
-  const { $, locale, setLocale } = use(LocaleContext);
+  const { $, locale, setLocale, originalLocale } = use(LocaleContext);
 
   const languages = useMemo(() => {
+    const originalLabel = getLanguageLabel(originalLocale, locale);
+
     return (Object.keys(TRANSLATIONS) as Locale[]).map((value) => ({
       value,
-      label: getLanguageLabel(value, locale),
+      // e.g. instead of "English" show the more specific "Singaporean English"
+      label: value === locale ? originalLabel : getLanguageLabel(value, locale),
     }));
-  }, [locale]);
+  }, [locale, originalLocale]);
 
   return (
     <Menu.Sub>
