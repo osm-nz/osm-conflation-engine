@@ -44,7 +44,7 @@ for (const region of CONFIG) {
 
   const basic = {
     description: `Used for conflating GTFS data with OSM, for ${allNetworkNames.map((n) => `‘${n}’`).join(' and ')} (${countryName})`,
-    icon_url: Object.values(nsiEntry?.logos || {})[0],
+    icon_url: Object.values(nsiEntry?.logos || {})[0]?.replaceAll(' ', '%20'),
     object_types: ['node', 'relation'],
     doc_url: `${BASE_URL}#/project/::gtfs::${region.code}`,
   } satisfies Partial<Tag>;
