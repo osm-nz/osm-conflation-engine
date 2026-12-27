@@ -6,6 +6,7 @@ import {
   IconEyeOff,
   IconHelp,
   IconLock,
+  IconLockOff,
 } from '@tabler/icons-react';
 import { type OsmPatch, authReady } from 'osm-api';
 import {
@@ -96,9 +97,11 @@ const NoRefPageInner: React.FC<{
           onLock={onLock}
         >
           <Tooltip
-            label={$(
-              showIgnored ? 'NoRefPage.ignored_hide' : 'NoRefPage.ignored_show',
-            )}
+            label={
+              showIgnored
+                ? $('NoRefPage.ignored_hide')
+                : $('NoRefPage.ignored_show')
+            }
           >
             <ActionIcon
               variant={showIgnored ? 'filled' : 'default'}
@@ -120,7 +123,7 @@ const NoRefPageInner: React.FC<{
               size="input-xs"
               onClick={() => setShowLocked((current) => !current)}
             >
-              <IconLock size={16} />
+              {showLocked ? <IconLock size={16} /> : <IconLockOff size={16} />}
             </ActionIcon>
           </Tooltip>
           <Tooltip label={$('NoRefPage.export')}>
@@ -136,7 +139,7 @@ const NoRefPageInner: React.FC<{
           </Tooltip>
           <Tooltip label={$('Common.help')}>
             <ActionIcon
-              variant="default"
+              variant={helpOpen ? 'filled' : 'default'}
               size="input-xs"
               onClick={() => setHelpOpen(true)}
             >
