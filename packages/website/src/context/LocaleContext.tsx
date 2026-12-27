@@ -143,10 +143,14 @@ export const LocaleWrapper: React.FC<PropsWithChildren> = ({ children }) => {
   );
 
   // e.g. if we're loading "en".json, find their original request (maybe "en-SG-u-nu-hanidec")
-  const originalLocale = useMemo(
-    () => navigator.languages.find((l) => l.startsWith(locale)) || locale,
-    [locale],
-  );
+  const originalLocale = useMemo(() => {
+    const expanded = new Intl.Locale(locale).maximize().toString();
+    return (
+      navigator.languages.find((l) =>
+        new Intl.Locale(l).maximize().toString().startsWith(expanded),
+      ) || locale
+    );
+  }, [locale]);
 
   const ctx = useMemo<ILocaleContext>(
     () => ({ locale, setLocale, originalLocale, $, $$ }),
