@@ -114,7 +114,7 @@ export const IgnoreModal: React.FC<Props> = (props) => {
     <Modal
       opened
       onClose={props.onClose}
-      title={$(props.ignoredRow ? 'NoRefPage.unignore' : 'NoRefPage.ignore')}
+      title={props.ignoredRow ? $('NoRefPage.unignore') : $('NoRefPage.ignore')}
     >
       <AuthGateway>
         <IgnoreModalInner {...props} />

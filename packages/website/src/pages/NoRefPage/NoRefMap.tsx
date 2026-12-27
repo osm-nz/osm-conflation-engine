@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Group, Select } from '@mantine/core';
 import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification } from 'maplibre-gl';
 import type { OsmPatch, OsmPatchFeature } from 'osm-api';
-import type { IgnoredRow, Project } from '../../api/conflation.js';
+import type { IgnoredRow, Lock, Project } from '../../api/conflation.js';
+import { AuthContext } from '../../context/AuthContext.js';
 import { calcBBox } from '../../util/geo.js';
 import { IS_SELECTED, createMap } from '../ProjectPage/map-utils.js';
 import { IssuePopup } from './IssuePopup.js';
@@ -70,8 +71,9 @@ function readExtent(refTag: string) {
       .getItem(getExtentKey(refTag))!
       .split('/')
       .map(Number) as [z: number, lat: number, lon: number];
-    if (Number.isNaN(zoom + lat + lng)) return undefined;
-    return { zoom, center: { lat, lng } };
+    return Number.isNaN(zoom + lat + lng)
+      ? undefined
+      : { zoom, center: { lat, lng } };
   } catch {
     return undefined;
   }
@@ -94,10 +96,24 @@ export const NoRefMap: React.FC<{
   osmPatch: OsmPatch;
   ignored: Record<string, IgnoredRow>;
   showIgnored: boolean;
+  locks: Record<string, Lock>;
+  showLocked: boolean;
   onIgnore(): void;
+  onLock(lock: Lock): void;
   /** extra buttons to show next to the imagery picker */
   children?: React.ReactNode;
-}> = ({ project, osmPatch, ignored, showIgnored, onIgnore, children }) => {
+}> = ({
+  project,
+  osmPatch,
+  ignored,
+  showIgnored,
+  locks,
+  showLocked,
+  onIgnore,
+  onLock,
+  children,
+}) => {
+  const { user } = use(AuthContext);
   const containerRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<maplibregl.Map>();
   const [popupPortal] = useState(() => document.createElement('div'));
@@ -238,17 +254,34 @@ export const NoRefMap: React.FC<{
   useEffect(() => {
     if (!map) return;
     const ignoredIds = Object.keys(ignored);
+    const lockedIds = Object.keys(locks);
+
+    // to avoid confusion, features that you click on and 'lock'
+    // are only hidden for other users, not for you yourself.
+    const lockedByOthersIds = lockedIds.filter(
+      (id) => locks[id]!.username !== user?.display_name,
+    );
+    const hiddenIds = [
+      ...(showIgnored ? [] : ignoredIds),
+      ...(showLocked ? [] : lockedByOthersIds),
+    ];
+
+    const ignoredOrLocked = [...ignoredIds, ...lockedIds];
+
     for (const layer of ALL_LAYERS) {
-      map.setFilter(
-        layer,
-        showIgnored
-          ? LAYER_FILTERS[layer]
-          : ['all', LAYER_FILTERS[layer]!, ['!', isIgnored(ignoredIds)]],
-      );
+      map.setFilter(layer, [
+        'all',
+        LAYER_FILTERS[layer]!,
+        ['!', isIgnored(hiddenIds)],
+      ]);
     }
-    map.setPaintProperty(ISSUES_LINE, 'line-color', getColour(ignoredIds));
-    map.setPaintProperty(ISSUES_POINT, 'circle-color', getColour(ignoredIds));
-  }, [map, ignored, showIgnored]);
+    map.setPaintProperty(ISSUES_LINE, 'line-color', getColour(ignoredOrLocked));
+    map.setPaintProperty(
+      ISSUES_POINT,
+      'circle-color',
+      getColour(ignoredOrLocked),
+    );
+  }, [map, ignored, showIgnored, locks, showLocked, user]);
 
   useKeyboardShortcut('h', () => setHidden((current) => !current));
 
@@ -276,7 +309,9 @@ export const NoRefMap: React.FC<{
             issue={selected.issue}
             lngLat={selected.lngLat}
             ignoredRow={ignored[selected.issue.properties.__datasetId!]}
+            lock={locks[selected.issue.properties.__datasetId!]}
             onIgnore={onIgnore}
+            onLock={onLock}
           />,
           popupPortal,
         )}

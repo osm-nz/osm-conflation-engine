@@ -1,13 +1,19 @@
-import { use, useEffect, useMemo, useState } from 'react';
+import { use, useCallback, useEffect, useMemo, useState } from 'react';
 import { ActionIcon, Alert, Center, Loader, Tooltip } from '@mantine/core';
 import {
   IconDownload,
   IconEye,
   IconEyeOff,
   IconHelp,
+  IconLock,
 } from '@tabler/icons-react';
-import type { OsmPatch } from 'osm-api';
-import type { IgnoredRow, Project } from '../../api/conflation.js';
+import { type OsmPatch, authReady } from 'osm-api';
+import {
+  type IgnoredRow,
+  type Lock,
+  type Project,
+  getLocks,
+} from '../../api/conflation.js';
 import { getDataset } from '../../api/static.js';
 import { PageNotFound } from '../../components/PageNotFound.js';
 import { LocaleContext } from '../../context/LocaleContext.js';
@@ -28,6 +34,8 @@ const NoRefPageInner: React.FC<{
   const [error, setError] = useState<unknown>();
   const [helpOpen, setHelpOpen] = useState(false);
   const [showIgnored, setShowIgnored] = useState(false);
+  const [locks, setLocks] = useState<Record<string, Lock>>({});
+  const [showLocked, setShowLocked] = useState(false);
 
   const ignored = useMemo(
     () =>
@@ -44,6 +52,22 @@ const NoRefPageInner: React.FC<{
     setError(undefined);
     getDataset(project.refTag, '_all').then(setData).catch(setError);
   }, [project.refTag]);
+
+  useEffect(() => {
+    setLocks({});
+    authReady
+      .then(() => getLocks(project.refTag))
+      .then((list) => {
+        setLocks(
+          Object.fromEntries(list.map((lock) => [lock.datasetId, lock])),
+        );
+      })
+      .catch(console.error);
+  }, [project.refTag]);
+
+  const onLock = useCallback((lock: Lock) => {
+    setLocks((current) => ({ ...current, [lock.datasetId]: lock }));
+  }, []);
 
   const downloadUrl = useMemo(
     () => data && URL.createObjectURL(new Blob([JSON.stringify(data)])),
@@ -66,7 +90,10 @@ const NoRefPageInner: React.FC<{
           osmPatch={data}
           ignored={ignored}
           showIgnored={showIgnored}
+          locks={locks}
+          showLocked={showLocked}
           onIgnore={fetchIgnoreList}
+          onLock={onLock}
         >
           <Tooltip
             label={$(
@@ -79,6 +106,21 @@ const NoRefPageInner: React.FC<{
               onClick={() => setShowIgnored((current) => !current)}
             >
               {showIgnored ? <IconEye size={16} /> : <IconEyeOff size={16} />}
+            </ActionIcon>
+          </Tooltip>
+          <Tooltip
+            label={
+              showLocked
+                ? $('NoRefPage.locked_hide')
+                : $('NoRefPage.locked_show')
+            }
+          >
+            <ActionIcon
+              variant={showLocked ? 'filled' : 'default'}
+              size="input-xs"
+              onClick={() => setShowLocked((current) => !current)}
+            >
+              <IconLock size={16} />
             </ActionIcon>
           </Tooltip>
           <Tooltip label={$('NoRefPage.export')}>

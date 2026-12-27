@@ -5,12 +5,20 @@ import {
   IconCopy,
   IconEye,
   IconEyeOff,
+  IconLock,
   IconPencil,
 } from '@tabler/icons-react';
+import TimeAgo from 'react-timeago-i18n';
 import type { LngLat } from 'maplibre-gl';
 import type { OsmFeatureTypeShort } from '@osm-conflation-engine/cli';
 import type { OsmPatchFeature } from 'osm-api';
-import type { IgnoredRow, Project } from '../../api/conflation.js';
+import {
+  type IgnoredRow,
+  type Lock,
+  type Project,
+  lockDataset,
+} from '../../api/conflation.js';
+import { AuthContext } from '../../context/AuthContext.js';
 import { LocaleContext } from '../../context/LocaleContext.js';
 import { calcBBox } from '../../util/geo.js';
 import iDLogo from '../../assets/iD.svg';
@@ -30,7 +38,9 @@ interface Props {
   /** where the user clicked */
   lngLat: LngLat;
   ignoredRow: IgnoredRow | undefined;
+  lock: Lock | undefined;
   onIgnore(): void;
+  onLock(lock: Lock): void;
 }
 
 export const IssuePopup: React.FC<Props> = ({
@@ -38,9 +48,12 @@ export const IssuePopup: React.FC<Props> = ({
   issue,
   lngLat,
   ignoredRow,
+  lock,
   onIgnore,
+  onLock,
 }) => {
   const { $, $$ } = use(LocaleContext);
+  const { user } = use(AuthContext);
   const [quickFixOpen, setQuickFixOpen] = useState(false);
   const [isIgnoreModalOpen, setIsIgnoreModalOpen] = useState(false);
 
@@ -66,6 +79,19 @@ export const IssuePopup: React.FC<Props> = ({
 
   const { lat, lng } = lngLat;
 
+  async function lockIssue() {
+    if (!datasetId || !user) return; // silently skip if not logged in
+
+    try {
+      // we're slighly misusing this API, by treating specific issue as
+      // a 'dataset'
+      const newLock = await lockDataset(project.refTag, datasetId);
+      onLock(newLock);
+    } catch (ex) {
+      console.error(ex);
+    }
+  }
+
   function openInID() {
     const qs = new URLSearchParams({ map: `18/${lat}/${lng}` });
     if (osmType) {
@@ -81,6 +107,7 @@ export const IssuePopup: React.FC<Props> = ({
       );
     }
     window.open(`${iD_URL}#${qs}`, '_blank', 'noopener');
+    lockIssue();
   }
 
   async function openInJosm() {
@@ -101,6 +128,7 @@ export const IssuePopup: React.FC<Props> = ({
         mode: 'no-cors',
         signal: AbortSignal.timeout(5000),
       });
+      lockIssue();
     } catch {
       // eslint-disable-next-line no-alert
       alert($('NoRefPage.josm_failed'));
@@ -147,6 +175,19 @@ export const IssuePopup: React.FC<Props> = ({
         </Alert>
       )}
 
+      {lock && (
+        <Alert color="gray" p="xs" icon={<IconLock size={ICON_SIZE} />}>
+          {$$(
+            'NoRefPage.locked_by',
+            { isAnonymous: `${!lock.username}` }, // for translations boolean switch
+            {
+              user: () => <OsmUsername user={lock.username} />,
+              when: () => <TimeAgo date={lock.timestamp} />,
+            },
+          )}
+        </Alert>
+      )}
+
       <Group gap={4}>
         <Tooltip label={$('NoRefPage.copy')}>
           <ActionIcon
@@ -179,7 +220,7 @@ export const IssuePopup: React.FC<Props> = ({
           </ActionIcon>
         </Tooltip>
         <Tooltip
-          label={$(ignoredRow ? 'NoRefPage.unignore' : 'NoRefPage.ignore')}
+          label={ignoredRow ? $('NoRefPage.unignore') : $('NoRefPage.ignore')}
         >
           <ActionIcon
             variant="default"
@@ -200,6 +241,7 @@ export const IssuePopup: React.FC<Props> = ({
           project={project}
           issue={issue}
           onClose={() => setQuickFixOpen(false)}
+          onComplete={lockIssue}
         />
       )}
       {isIgnoreModalOpen && datasetId && (

@@ -43,9 +43,15 @@ interface Props {
   project: Project;
   issue: OsmPatchFeature;
   onClose(): void;
+  onComplete(): void;
 }
 
-const QuickFixForm: React.FC<Props> = ({ project, issue, onClose }) => {
+const QuickFixForm: React.FC<Props> = ({
+  project,
+  issue,
+  onClose,
+  onComplete,
+}) => {
   const { $, $$ } = use(LocaleContext);
   const [candidates, setCandidates] = useState<Candidates>();
   const [loadError, setLoadError] = useState<unknown>();
@@ -117,6 +123,7 @@ const QuickFixForm: React.FC<Props> = ({ project, issue, onClose }) => {
       );
       const changesetId = +Object.keys(result)[0]!;
       setStatus({ type: 'done', changesetId });
+      onComplete();
     } catch (ex) {
       console.error(ex);
       setStatus({
