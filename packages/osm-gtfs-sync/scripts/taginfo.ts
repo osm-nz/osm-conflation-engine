@@ -24,7 +24,7 @@ const file = _file as Schema;
 // that are specific to each region.
 //
 
-const BASE_URL = file.project.doc_url!;
+const BASE_URL = file.project.project_url!;
 
 for (const region of CONFIG) {
   const allNetworkNames =
