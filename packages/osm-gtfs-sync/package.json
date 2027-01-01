@@ -36,7 +36,7 @@
     "@types/react-dom": "catalog:",
     "@types/taginfo-projects": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "name-suggestion-index": "^9.0.20261121",
+    "name-suggestion-index": "^9.1.20261231",
     "react": "catalog:",
     "react-dom": "catalog:",
     "tsx": "^4.23.15",
